@@ -1,851 +1,378 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Absensi Siswa - SMK ISLAM AR-RTIHAH</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
 <style>
-  :root {
-    --bg: #0a0f1e;
-    --surface: #111827;
-    --card: #1a2235;
-    --border: #1f2d45;
-    --accent: #00d4ff;
-    --accent2: #7c3aed;
-    --green: #10b981;
-    --text: #e2e8f0;
-    --muted: #64748b;
-    --danger: #ef4444;
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:#000;color:#fff;font-family:'Rajdhani',sans-serif;overflow-x:hidden;}
+  .page{min-height:100vh;background:#000;position:relative;}
+
+  /* GRID BG */
+  .grid-bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden;}
+  .grid-bg::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(0,255,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,255,0.04) 1px,transparent 1px);background-size:50px 50px;animation:gridScroll 20s linear infinite;}
+  @keyframes gridScroll{0%{background-position:0 0;}100%{background-position:50px 50px;}}
+
+  /* PARTICLES */
+  .particles{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+  .particle{position:absolute;width:2px;height:2px;background:#00ffff;border-radius:50%;animation:floatUp linear infinite;opacity:0;}
+  @keyframes floatUp{0%{transform:translateY(100vh) translateX(0);opacity:0;}10%{opacity:.8;}90%{opacity:.3;}100%{transform:translateY(-10vh) translateX(30px);opacity:0;}}
+
+  /* NAVBAR */
+  nav{position:fixed;top:0;width:100%;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:64px;background:rgba(0,0,0,0.85);border-bottom:1px solid rgba(0,255,255,0.2);backdrop-filter:blur(10px);}
+  .logo-area{display:flex;align-items:center;gap:12px;}
+  .logo-svg{width:44px;height:44px;}
+  .logo-name{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;color:#00ffff;letter-spacing:3px;text-shadow:0 0 10px rgba(0,255,255,0.5);}
+  .nav-actions{display:flex;gap:10px;}
+  .btn-outline{background:transparent;border:1px solid rgba(0,255,255,0.5);color:#00ffff;padding:8px 20px;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;letter-spacing:1px;cursor:pointer;transition:all .3s;}
+  .btn-outline:hover{background:rgba(0,255,255,0.1);border-color:#00ffff;box-shadow:0 0 15px rgba(0,255,255,0.3);}
+  .btn-solid{background:rgba(0,255,255,0.15);border:1px solid #00ffff;color:#00ffff;padding:8px 20px;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;letter-spacing:1px;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;}
+  .btn-solid::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(0,255,255,0.2),transparent);transition:.5s;}
+  .btn-solid:hover::before{left:100%;}
+  .btn-solid:hover{box-shadow:0 0 20px rgba(0,255,255,0.4);}
+
+  /* HERO */
+  .hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 2rem 2rem;}
+  .hero-tagline{font-family:'Rajdhani',sans-serif;font-size:13px;letter-spacing:6px;color:rgba(0,255,255,0.6);text-transform:uppercase;margin-bottom:20px;animation:fadeInDown .8s ease both;}
+  .hero-title{font-family:'Orbitron',sans-serif;font-size:clamp(2rem,7vw,5rem);font-weight:900;line-height:1.1;margin-bottom:24px;animation:fadeInDown 1s ease .2s both;}
+  .hero-title .neon-word{color:#00ffff;text-shadow:0 0 20px rgba(0,255,255,0.6),0 0 40px rgba(0,255,255,0.3);animation:pulseGlow 3s ease-in-out infinite;}
+  @keyframes pulseGlow{0%,100%{text-shadow:0 0 20px rgba(0,255,255,0.6),0 0 40px rgba(0,255,255,0.3);}50%{text-shadow:0 0 30px rgba(0,255,255,1),0 0 60px rgba(0,255,255,0.5),0 0 80px rgba(0,255,255,0.2);}}
+  .hero-sub{font-size:16px;color:rgba(255,255,255,0.5);max-width:500px;line-height:1.7;margin-bottom:40px;animation:fadeInDown 1s ease .4s both;}
+  .hero-btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;animation:fadeInDown 1s ease .6s both;}
+  .btn-hero-primary{background:rgba(0,255,255,0.1);border:1px solid #00ffff;color:#00ffff;padding:14px 36px;font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:2px;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;}
+  .btn-hero-primary:hover{background:rgba(0,255,255,0.2);box-shadow:0 0 30px rgba(0,255,255,0.5);}
+  .btn-hero-secondary{background:transparent;border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.7);padding:14px 36px;font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:2px;cursor:pointer;transition:all .3s;}
+  .btn-hero-secondary:hover{border-color:rgba(255,255,255,0.5);color:#fff;}
+
+  /* SCAN LINE */
+  .scanline{position:fixed;top:0;left:0;width:100%;height:2px;background:rgba(0,255,255,0.3);z-index:200;animation:scan 4s linear infinite;pointer-events:none;}
+  @keyframes scan{0%{top:-2px;}100%{top:100vh;}}
+
+  /* STATS */
+  .stats-bar{position:relative;z-index:1;display:flex;justify-content:center;gap:0;border-top:1px solid rgba(0,255,255,0.15);border-bottom:1px solid rgba(0,255,255,0.15);background:rgba(0,255,255,0.02);}
+  .stat-item{flex:1;max-width:200px;padding:24px 16px;text-align:center;border-right:1px solid rgba(0,255,255,0.1);}
+  .stat-item:last-child{border-right:none;}
+  .stat-num{font-family:'Orbitron',sans-serif;font-size:28px;font-weight:700;color:#00ffff;}
+  .stat-label{font-size:12px;color:rgba(255,255,255,0.4);letter-spacing:2px;text-transform:uppercase;margin-top:4px;}
+
+  /* CARDS SECTION */
+  .section{position:relative;z-index:1;padding:80px 2rem;}
+  .section-label{font-size:12px;letter-spacing:4px;color:rgba(0,255,255,0.5);text-transform:uppercase;text-align:center;margin-bottom:12px;}
+  .section-title{font-family:'Orbitron',sans-serif;font-size:clamp(1.2rem,3vw,2rem);font-weight:700;text-align:center;margin-bottom:48px;}
+  .cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;max-width:900px;margin:0 auto;}
+  .card{background:rgba(255,255,255,0.02);border:1px solid rgba(0,255,255,0.15);padding:32px;position:relative;overflow:hidden;cursor:pointer;transition:all .4s;}
+  .card::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;background:#00ffff;transform:scaleX(0);transform-origin:left;transition:.4s;}
+  .card:hover::before{transform:scaleX(1);}
+  .card:hover{border-color:rgba(0,255,255,0.4);background:rgba(0,255,255,0.04);transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,0.5);}
+  .card-icon{width:48px;height:48px;margin-bottom:20px;color:#00ffff;}
+  .card-title{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:700;margin-bottom:12px;color:#fff;}
+  .card-desc{font-size:14px;color:rgba(255,255,255,0.5);line-height:1.7;}
+  .card-arrow{position:absolute;bottom:24px;right:24px;color:rgba(0,255,255,0.3);font-size:20px;transition:.3s;}
+  .card:hover .card-arrow{color:#00ffff;transform:translate(4px,-4px);}
+
+  /* AUTH SECTION */
+  .auth-section{position:relative;z-index:1;padding:60px 2rem;background:rgba(0,255,255,0.02);border-top:1px solid rgba(0,255,255,0.1);}
+  .auth-container{max-width:800px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+  .auth-box{background:rgba(0,0,0,0.6);border:1px solid rgba(0,255,255,0.2);padding:36px;position:relative;overflow:hidden;}
+  .auth-box::after{content:'';position:absolute;top:-50%;right:-50%;width:100%;height:100%;background:radial-gradient(circle,rgba(0,255,255,0.03) 0%,transparent 70%);pointer-events:none;}
+  .auth-title{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:700;color:#00ffff;margin-bottom:24px;letter-spacing:2px;}
+  .auth-field{margin-bottom:16px;}
+  .auth-field label{display:block;font-size:11px;letter-spacing:2px;color:rgba(0,255,255,0.5);text-transform:uppercase;margin-bottom:8px;}
+  .auth-field input{width:100%;background:rgba(0,0,0,0.8);border:1px solid rgba(0,255,255,0.2);color:#fff;padding:12px 16px;font-family:'Rajdhani',sans-serif;font-size:14px;outline:none;transition:.3s;}
+  .auth-field input:focus{border-color:#00ffff;box-shadow:0 0 10px rgba(0,255,255,0.15);}
+  .auth-field input::placeholder{color:rgba(255,255,255,0.2);}
+  .btn-auth{width:100%;background:rgba(0,255,255,0.1);border:1px solid #00ffff;color:#00ffff;padding:14px;font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:2px;cursor:pointer;transition:all .3s;margin-top:8px;}
+  .btn-auth:hover{background:rgba(0,255,255,0.2);box-shadow:0 0 20px rgba(0,255,255,0.3);}
+  .auth-divider{text-align:center;font-size:12px;color:rgba(255,255,255,0.3);margin-top:16px;}
+  .auth-divider a{color:rgba(0,255,255,0.6);cursor:pointer;text-decoration:none;}
+  .auth-divider a:hover{color:#00ffff;}
+
+  /* TABS */
+  .auth-tabs{display:flex;gap:0;margin-bottom:24px;}
+  .auth-tab{flex:1;padding:10px;font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:1px;cursor:pointer;border:1px solid rgba(0,255,255,0.2);background:transparent;color:rgba(255,255,255,0.3);transition:.3s;}
+  .auth-tab.active{background:rgba(0,255,255,0.1);color:#00ffff;border-color:#00ffff;}
+  .form-panel{display:none;}
+  .form-panel.active{display:block;}
+
+  /* FOOTER */
+  footer{position:relative;z-index:1;text-align:center;padding:24px;border-top:1px solid rgba(0,255,255,0.1);font-size:12px;color:rgba(255,255,255,0.2);letter-spacing:2px;}
+  footer span{color:rgba(0,255,255,0.4);}
+
+  /* HEX DECO */
+  .hex-deco{position:absolute;opacity:.04;pointer-events:none;}
+
+  @keyframes fadeInDown{from{opacity:0;transform:translateY(-20px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+  /* GLITCH */
+  .glitch{animation:glitch 8s infinite;}
+  @keyframes glitch{0%,94%,100%{clip-path:none;transform:none;}95%{clip-path:polygon(0 20%,100% 20%,100% 25%,0 25%);transform:translate(-3px,0);}96%{clip-path:polygon(0 60%,100% 60%,100% 65%,0 65%);transform:translate(3px,0);}97%{clip-path:none;transform:none;}}
+
+  .corner-tl,.corner-tr,.corner-bl,.corner-br{position:absolute;width:20px;height:20px;border-color:#00ffff;border-style:solid;opacity:.5;}
+  .corner-tl{top:0;left:0;border-width:2px 0 0 2px;}
+  .corner-tr{top:0;right:0;border-width:2px 2px 0 0;}
+  .corner-bl{bottom:0;left:0;border-width:0 0 2px 2px;}
+  .corner-br{bottom:0;right:0;border-width:0 2px 2px 0;}
+
+  @media(max-width:600px){
+    .auth-container{grid-template-columns:1fr;}
+    .stats-bar{flex-wrap:wrap;}
   }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Sora', sans-serif;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background: 
-      radial-gradient(ellipse 80% 50% at 20% -10%, rgba(0,212,255,0.08) 0%, transparent 60%),
-      radial-gradient(ellipse 60% 40% at 80% 110%, rgba(124,58,237,0.08) 0%, transparent 60%);
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .grid-lines {
-    position: fixed;
-    inset: 0;
-    background-image: 
-      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
-    background-size: 50px 50px;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .container {
-    position: relative;
-    z-index: 1;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 24px 20px;
-  }
-
-  header {
-    text-align: center;
-    margin-bottom: 40px;
-    animation: fadeDown 0.6s ease;
-  }
-
-  .school-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(0,212,255,0.08);
-    border: 1px solid rgba(0,212,255,0.2);
-    border-radius: 100px;
-    padding: 6px 16px;
-    font-size: 12px;
-    color: var(--accent);
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    margin-bottom: 16px;
-  }
-
-  header h1 {
-    font-size: clamp(28px, 5vw, 48px);
-    font-weight: 800;
-    background: linear-gradient(135deg, #fff 30%, var(--accent));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    line-height: 1.1;
-    margin-bottom: 8px;
-  }
-
-  header p { color: var(--muted); font-size: 14px; }
-
-  #live-clock {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: clamp(14px, 2.5vw, 22px);
-    color: var(--accent);
-    margin-top: 12px;
-    font-weight: 700;
-  }
-
-  .main-grid {
-    display: grid;
-    grid-template-columns: 400px 1fr;
-    gap: 24px;
-    align-items: start;
-  }
-
-  @media (max-width: 900px) {
-    .main-grid { grid-template-columns: 1fr; }
-  }
-
-  .scanner-card, .table-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    overflow: hidden;
-    animation: fadeUp 0.6s ease 0.1s both;
-  }
-
-  .card-header {
-    padding: 18px 24px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .card-header .dot {
-    width: 10px; height: 10px;
-    border-radius: 50%;
-    background: var(--green);
-    box-shadow: 0 0 10px var(--green);
-    animation: pulse 2s infinite;
-    flex-shrink: 0;
-  }
-
-  .card-header h2 { font-size: 15px; font-weight: 600; }
-
-  .scanner-body { padding: 20px; }
-
-  #qr-reader { width: 100%; border-radius: 12px; overflow: hidden; }
-
-  #qr-reader__scan_region img { display: none !important; }
-  #qr-reader video { border-radius: 12px !important; }
-  #qr-reader__dashboard {
-    background: var(--surface) !important;
-    border: none !important;
-    border-radius: 0 0 12px 12px !important;
-    padding: 10px !important;
-    margin-top: 8px !important;
-  }
-  #qr-reader__dashboard button {
-    background: var(--accent2) !important;
-    color: white !important;
-    border: none !important;
-    border-radius: 8px !important;
-    padding: 7px 14px !important;
-    cursor: pointer !important;
-    font-family: 'Sora', sans-serif !important;
-    font-size: 12px !important;
-  }
-  #qr-reader__dashboard select {
-    background: var(--card) !important;
-    color: var(--text) !important;
-    border: 1px solid var(--border) !important;
-    border-radius: 8px !important;
-    padding: 5px !important;
-    font-family: 'Sora', sans-serif !important;
-  }
-
-  .manual-section {
-    margin-top: 18px;
-    padding-top: 18px;
-    border-top: 1px solid var(--border);
-  }
-
-  .manual-section h3 {
-    font-size: 11px;
-    color: var(--muted);
-    margin-bottom: 10px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-  }
-
-  .scanner-controls {
-    display: flex;
-    gap: 8px;
-    margin-top: 12px;
-  }
-
-  .btn-stop {
-    background: rgba(239,68,68,0.1);
-    border: 1px solid rgba(239,68,68,0.3);
-    border-radius: 10px;
-    padding: 10px 16px;
-    color: var(--danger);
-    font-family: 'Sora', sans-serif;
-    font-weight: 600;
-    font-size: 13px;
-    cursor: pointer;
-    transition: all 0.2s;
-    flex: 1;
-  }
-  .btn-stop:hover { background: rgba(239,68,68,0.2); }
-  .btn-stop:active { transform: scale(0.96); }
-  .btn-stop:disabled { opacity: 0.4; cursor: not-allowed; }
-
-  .input-row { display: flex; gap: 8px; }
-
-  .input-row input {
-    flex: 1;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 14px;
-    color: var(--text);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 14px;
-    outline: none;
-    transition: border-color 0.2s;
-  }
-  .input-row input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,212,255,0.1); }
-  .input-row input::placeholder { color: var(--muted); }
-
-  .btn-submit {
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    border: none;
-    border-radius: 10px;
-    padding: 10px 16px;
-    color: white;
-    font-family: 'Sora', sans-serif;
-    font-weight: 600;
-    font-size: 13px;
-    cursor: pointer;
-    transition: opacity 0.2s, transform 0.1s;
-    white-space: nowrap;
-  }
-  .btn-submit:hover { opacity: 0.85; }
-  .btn-submit:active { transform: scale(0.96); }
-
-  .toast {
-    margin-top: 12px;
-    padding: 12px 14px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    display: none;
-    align-items: center;
-    gap: 10px;
-    animation: slideIn 0.3s ease;
-    line-height: 1.5;
-  }
-  .toast.success { display: flex; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); color: var(--green); }
-  .toast.error { display: flex; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: var(--danger); }
-  .toast.warning { display: flex; background: rgba(251,191,36,0.15); border: 1px solid rgba(251,191,36,0.3); color: #fbbf24; }
-
-  .hint-card {
-    margin-top: 14px;
-    background: rgba(124,58,237,0.08);
-    border: 1px solid rgba(124,58,237,0.2);
-    border-radius: 12px;
-    padding: 14px 16px;
-    font-size: 12px;
-    color: #a78bfa;
-    line-height: 2;
-    animation: fadeUp 0.6s ease 0.3s both;
-  }
-  .hint-card strong { color: #c4b5fd; }
-
-  /* Excel sync bar */
-  .excel-bar {
-    display: flex; align-items: center; justify-content: center; gap: 12px;
-    background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2);
-    border-radius: 12px; padding: 10px 20px; margin-bottom: 28px;
-    animation: fadeUp 0.5s ease 0.15s both;
-  }
-  .excel-bar .edot {
-    width: 9px; height: 9px; border-radius: 50%;
-    background: var(--green); box-shadow: 0 0 8px var(--green);
-    animation: pulse 2s infinite; flex-shrink: 0;
-  }
-  .excel-bar .edot.offline { background: var(--danger); box-shadow: 0 0 8px var(--danger); animation: none; }
-  .excel-bar .etext { font-size: 13px; color: var(--green); font-weight: 600; }
-  .excel-bar .etext.offline { color: var(--danger); }
-  .excel-bar small { font-size: 11px; color: var(--muted); }
-
-  /* Download Excel button */
-  .btn-excel {
-    background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3);
-    border-radius: 8px; padding: 6px 14px; color: var(--green);
-    font-family: 'Sora', sans-serif; font-size: 12px; font-weight: 600;
-    cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 5px;
-  }
-  .btn-excel:hover { background: rgba(16,185,129,0.2); }
-
-  /* Table */
-  .table-header {
-    padding: 18px 24px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .table-header h2 { font-size: 15px; font-weight: 600; }
-
-  .stats-pills { display: flex; gap: 8px; }
-  .pill {
-    background: rgba(0,212,255,0.08);
-    border: 1px solid rgba(0,212,255,0.2);
-    border-radius: 100px;
-    padding: 4px 12px;
-    font-size: 12px;
-    color: var(--accent);
-    font-weight: 700;
-    font-family: 'JetBrains Mono', monospace;
-  }
-  .pill.green { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.2); color: var(--green); }
-
-  .search-box { padding: 12px 20px; border-bottom: 1px solid var(--border); }
-  .search-box input {
-    width: 100%;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 9px 14px;
-    color: var(--text);
-    font-family: 'Sora', sans-serif;
-    font-size: 13px;
-    outline: none;
-    transition: border-color 0.2s;
-  }
-  .search-box input:focus { border-color: var(--accent); }
-  .search-box input::placeholder { color: var(--muted); }
-
-  .table-wrap { overflow-x: auto; max-height: 440px; overflow-y: auto; }
-
-  table { width: 100%; border-collapse: collapse; }
-
-  thead { position: sticky; top: 0; z-index: 2; background: var(--surface); }
-  thead th {
-    padding: 12px 18px;
-    text-align: left;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: var(--muted);
-    font-weight: 600;
-    border-bottom: 1px solid var(--border);
-    white-space: nowrap;
-  }
-
-  tbody tr {
-    border-bottom: 1px solid rgba(255,255,255,0.04);
-    transition: background 0.15s;
-    animation: rowIn 0.4s ease;
-  }
-  tbody tr:hover { background: rgba(0,212,255,0.03); }
-  tbody td { padding: 13px 18px; font-size: 14px; white-space: nowrap; }
-
-  .nis-badge {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    background: rgba(124,58,237,0.15);
-    border: 1px solid rgba(124,58,237,0.3);
-    color: #a78bfa;
-    padding: 3px 8px;
-    border-radius: 6px;
-    display: inline-block;
-  }
-  .name-cell { font-weight: 600; color: #f1f5f9; }
-  .time-badge { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--accent); font-weight: 700; }
-  .status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 3px 10px;
-    border-radius: 100px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-  }
-  .status-badge.hadir { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); color: var(--green); }
-  .status-badge.terlambat { background: rgba(251,191,36,0.15); border: 1px solid rgba(251,191,36,0.3); color: #fbbf24; }
-
-  .no-data { text-align: center; padding: 60px 20px; color: var(--muted); }
-  .no-data .icon { font-size: 48px; margin-bottom: 12px; opacity: 0.3; }
-  .no-data p { font-size: 14px; }
-
-  .table-footer {
-    padding: 12px 20px;
-    border-top: 1px solid var(--border);
-    display: flex;
-    gap: 8px;
-    justify-content: flex-end;
-  }
-
-  .btn-export {
-    background: transparent;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 14px;
-    color: var(--muted);
-    font-family: 'Sora', sans-serif;
-    font-size: 12px;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-  .btn-export:hover { border-color: var(--accent); color: var(--accent); }
-
-  .btn-clear {
-    background: transparent;
-    border: 1px solid rgba(239,68,68,0.3);
-    border-radius: 8px;
-    padding: 6px 14px;
-    color: var(--danger);
-    font-family: 'Sora', sans-serif;
-    font-size: 12px;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-  .btn-clear:hover { background: rgba(239,68,68,0.1); }
-
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-
-  @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: none; } }
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
-  @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
-  @keyframes rowIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 </style>
-</head>
-<body>
-<div class="grid-lines"></div>
-<div class="container">
 
-  <header>
-    <div class="school-badge">📡 SMK ISLAM AR-RTIHAH</div>
-    <h1>Absensi Siswa<br>Berbasis QR Code</h1>
-    <p>Scan QR Code untuk mencatat kehadiran siswa secara otomatis</p>
-    <div id="live-clock"></div>
-  </header>
+<div class="page">
+  <div class="scanline"></div>
+  <div class="grid-bg"></div>
+  <div class="particles" id="particles"></div>
 
-  <!-- Excel Sync Status Bar -->
-  <div class="excel-bar" id="excel-bar">
-    <div class="edot" id="excel-dot"></div>
-    <span class="etext" id="excel-text">🗂 Menghubungkan ke Excel...</span>
-    <small id="excel-sub">Mengecek koneksi server...</small>
+  <!-- NAVBAR -->
+  <nav>
+    <div class="logo-area">
+      <svg class="logo-svg" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="21" stroke="rgba(0,255,255,0.3)" stroke-width="1"/>
+        <!-- S letter -->
+        <path d="M10 17 Q10 12 15 12 Q20 12 20 17 Q20 21 15 22 Q10 23 10 27 Q10 32 15 32 Q20 32 20 27" stroke="#00ffff" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <!-- F letter -->
+        <line x1="23" y1="12" x2="33" y2="12" stroke="#00ffff" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="23" y1="12" x2="23" y2="32" stroke="#00ffff" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="23" y1="22" x2="30" y2="22" stroke="#00ffff" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- Crystals at bottom of F -->
+        <polygon points="23,28 21,32 23,35 25,32" stroke="#00ffff" stroke-width="1" fill="rgba(0,255,255,0.1)"/>
+        <polygon points="26,27 24,31 26,34 28,31" stroke="#00ffff" stroke-width="1" fill="rgba(0,255,255,0.08)"/>
+        <polygon points="29,26 27,29 29,32 31,29" stroke="#00ffff" stroke-width="1" fill="rgba(0,255,255,0.06)"/>
+      </svg>
+      <span class="logo-name">NEON REVOLT</span>
+    </div>
+    <div class="nav-actions">
+      <!-- ── Link ke halaman Gallery — ubah href jika nama file berubah ── -->
+      <a class="btn-outline" href="gallery.html" style="text-decoration:none;display:inline-flex;align-items:center;">GALLERY</a>
+      <button class="btn-outline" onclick="scrollToAuth()">SIGN IN</button>
+      <button class="btn-solid" onclick="scrollToAuth('register')">JOIN NOW</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-tagline">The Future Is Now</div>
+    <h1 class="hero-title glitch">
+      <span class="neon-word">NEON</span><br>REVOLT
+    </h1>
+    <p class="hero-sub">Step into the digital frontier. Explore the gallery, command your dashboard, and become part of the revolution.</p>
+    <div class="hero-btns">
+      <button class="btn-hero-primary" onclick="scrollToCards()">EXPLORE SYSTEM</button>
+      <button class="btn-hero-secondary" onclick="scrollToAuth()">ACCESS PORTAL</button>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-num" id="s1">0</div>
+      <div class="stat-label">Active Users</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" id="s2">0</div>
+      <div class="stat-label">Gallery Items</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" id="s3">0</div>
+      <div class="stat-label">System Uptime</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" id="s4">0</div>
+      <div class="stat-label">Data Points</div>
+    </div>
   </div>
 
-  <div class="main-grid">
-    <!-- Left: Scanner -->
-    <div>
-      <div class="scanner-card">
-        <div class="card-header">
-          <div class="dot"></div>
-          <h2>QR Code Scanner</h2>
-        </div>
-        <div class="scanner-body">
-          <div id="qr-reader"></div>
-          <div id="toast" class="toast"></div>
-          <div class="manual-section">
-            <h3>Input Manual NIS</h3>
-            <div class="input-row">
-              <input type="text" id="manual-nis" placeholder="Masukkan NIS siswa..." maxlength="20">
-              <button class="btn-submit" onclick="submitManualNIS()">Absen</button>
+  <!-- CARDS -->
+  <section class="section" id="cards-section">
+    <div class="section-label">Core Modules</div>
+    <div class="section-title">SYSTEM ACCESS</div>
+    <div class="cards-grid">
+      <!-- ── Card Gallery — klik langsung ke gallery.html ── -->
+      <div class="card" onclick="window.location.href='gallery.html'">
+        <div class="corner-tl"></div><div class="corner-tr"></div><div class="corner-bl"></div><div class="corner-br"></div>
+        <svg class="card-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="4" y="10" width="40" height="28" rx="2"/>
+          <rect x="8" y="14" width="14" height="12" rx="1" opacity=".6"/>
+          <rect x="26" y="14" width="14" height="12" rx="1" opacity=".6"/>
+          <rect x="8" y="30" width="32" height="4" rx="1" opacity=".4"/>
+          <circle cx="13" cy="19" r="3" fill="rgba(0,255,255,0.3)" stroke="#00ffff"/>
+          <circle cx="31" cy="19" r="3" fill="rgba(0,255,255,0.2)" stroke="#00ffff" opacity=".7"/>
+        </svg>
+        <div class="card-title">GALLERY</div>
+        <div class="card-desc">Browse the visual archive. Curated content powered by the neon grid.</div>
+        <div class="card-arrow">↗</div>
+      </div>
+      <div class="card" onclick="handleNav('dashboard')">
+        <div class="corner-tl"></div><div class="corner-tr"></div><div class="corner-bl"></div><div class="corner-br"></div>
+        <svg class="card-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="4" y="4" width="18" height="20" rx="2" opacity=".6"/>
+          <rect x="26" y="4" width="18" height="9" rx="2" opacity=".6"/>
+          <rect x="26" y="17" width="18" height="11" rx="2" opacity=".5"/>
+          <rect x="4" y="28" width="18" height="16" rx="2" opacity=".5"/>
+          <rect x="26" y="32" width="18" height="12" rx="2" opacity=".6"/>
+          <polyline points="8,36 12,30 16,33 20,26" stroke="#00ffff" stroke-width="1.2"/>
+          <circle cx="20" cy="26" r="1.5" fill="#00ffff"/>
+        </svg>
+        <div class="card-title">DASHBOARD</div>
+        <div class="card-desc">Command center. Monitor, analyze, and control your data streams.</div>
+        <div class="card-arrow">↗</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AUTH SECTION -->
+  <section class="auth-section" id="auth-section">
+    <div class="section-label">Access Portal</div>
+    <div class="section-title" style="margin-bottom:40px;">ENTER THE SYSTEM</div>
+    <div class="auth-container">
+      <!-- LOGIN -->
+      <div class="auth-box">
+        <div style="position:relative;z-index:1;">
+          <div class="auth-tabs">
+            <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">SIGN IN</button>
+            <button class="auth-tab" id="tab-register" onclick="switchTab('register')">REGISTER</button>
+          </div>
+
+          <div class="form-panel active" id="panel-login">
+            <div class="auth-title">WELCOME BACK</div>
+            <div class="auth-field">
+              <label>Username / Email</label>
+              <input type="text" placeholder="enter@neonrevolt.id" id="login-user"/>
             </div>
+            <div class="auth-field">
+              <label>Password</label>
+              <input type="password" placeholder="••••••••" id="login-pass"/>
+            </div>
+            <button class="btn-auth" onclick="handleLogin()">INITIATE ACCESS →</button>
+            <div class="auth-divider" style="margin-top:16px;">
+              <span style="font-size:11px;color:rgba(255,255,255,0.2);"></span>
+            </div>
+          </div>
+
+          <div class="form-panel" id="panel-register">
+            <div class="auth-title">JOIN THE REVOLT</div>
+            <div class="auth-field">
+              <label>Username</label>
+              <input type="text" placeholder="your_handle"/>
+            </div>
+            <div class="auth-field">
+              <label>Email</label>
+              <input type="email" placeholder="you@neonrevolt.id"/>
+            </div>
+            <div class="auth-field">
+              <label>Password</label>
+              <input type="password" placeholder="••••••••"/>
+            </div>
+            <button class="btn-auth" onclick="handleRegister()">CREATE ACCOUNT →</button>
           </div>
         </div>
       </div>
 
-      <div class="hint-card">
-        <strong>📋 Daftar Siswa (NIS):</strong><br>
-        2024001 — Fauzan Adzima<br>
-        2024002 — Muhammad Arfan Alwi<br>
-        2024003 — Muhammad Dewa Saputra<br>
-        2024004 — Imam Akbar Kamsad<br>
-        2024005 — Sri Eka Syam<br>
-        2024006 — Mira<br>
-        2024007 — Sri Ayu Anna<br>
-        2024008 — Syifa Charunnisya<br>
-        <small style="color:var(--muted); margin-top:6px; display:block;">
-          💡 Scan QR Code berisi NIS, atau ketik NIS di input manual.<br>
-          Terlambat dihitung setelah pukul 07:30.
-        </small>
+      <!-- INFO PANEL -->
+      <div style="display:flex;flex-direction:column;justify-content:center;gap:20px;">
+        <div style="border-left:2px solid rgba(0,255,255,0.3);padding-left:20px;">
+          <div style="font-family:'Orbitron',sans-serif;font-size:13px;color:#00ffff;margin-bottom:8px;letter-spacing:1px;">FULL ACCESS</div>
+          <div style="font-size:14px;color:rgba(255,255,255,0.5);line-height:1.7;">Sign in to unlock the Dashboard, manage your Gallery, and command all system functions.</div>
+        </div>
+        <div style="border-left:2px solid rgba(0,255,255,0.15);padding-left:20px;">
+          <div style="font-family:'Orbitron',sans-serif;font-size:13px;color:rgba(0,255,255,0.5);margin-bottom:8px;letter-spacing:1px;">SECURE PROTOCOL</div>
+          <div style="font-size:14px;color:rgba(255,255,255,0.3);line-height:1.7;">End-to-end encrypted. Your data stays on the grid.</div>
+        </div>
+        <div style="border-left:2px solid rgba(0,255,255,0.08);padding-left:20px;">
+          <div style="font-family:'Orbitron',sans-serif;font-size:13px;color:rgba(0,255,255,0.3);margin-bottom:8px;letter-spacing:1px;">REAL-TIME SYNC</div>
+          <div style="font-size:14px;color:rgba(255,255,255,0.25);line-height:1.7;">Live updates across all modules. Always in sync.</div>
+        </div>
       </div>
     </div>
+  </section>
 
-    <!-- Right: Attendance Table -->
-    <div class="table-card">
-      <div class="table-header">
-        <h2>📋 Daftar Kehadiran Hari Ini</h2>
-        <div class="stats-pills">
-          <div class="pill green" id="count-hadir">0 Hadir</div>
-          <div class="pill" id="count-terlambat">0 Terlambat</div>
-        </div>
-      </div>
-      <div class="search-box">
-        <input type="text" id="search-input" placeholder="🔍 Cari nama atau NIS siswa..." oninput="renderTable()">
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>NIS</th>
-              <th>Nama Siswa</th>
-              <th>Kelas</th>
-              <th>Jam Masuk</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="attendance-body"></tbody>
-        </table>
-        <div id="no-data" class="no-data">
-          <div class="icon">📷</div>
-          <p>Belum ada data kehadiran hari ini.</p>
-          <p style="margin-top:4px; font-size:12px;">Scan QR Code atau input manual NIS untuk mulai absen.</p>
-        </div>
-      </div>
-      <div class="table-footer">
-        <button class="btn-excel" onclick="downloadExcel()">🗂 Download Excel</button>
-        <button class="btn-export" onclick="exportCSV()">⬇ Export CSV</button>
-        <button class="btn-clear" onclick="clearData()">🗑 Hapus Semua</button>
-      </div>
-    </div>
-  </div>
+  <!-- FOOTER -->
+  <footer>
+    <span>NEON REVOLT</span> &nbsp;•&nbsp; SYSTEM v2.6 &nbsp;•&nbsp; ALL RIGHTS RESERVED &nbsp;•&nbsp; 2026
+  </footer>
 </div>
 
+<!-- TOAST -->
+<div id="toast" style="position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(80px);background:rgba(0,0,0,0.9);border:1px solid #00ffff;color:#00ffff;padding:14px 28px;font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:2px;z-index:9999;transition:.4s;opacity:0;pointer-events:none;"></div>
+
 <script>
-// =====================
-// POLYFILL untuk browser yang tidak mendukung AbortSignal.timeout
-// =====================
-if (!AbortSignal.timeout) {
-  AbortSignal.timeout = function(ms) {
-    const controller = new AbortController();
-    setTimeout(() => controller.abort(new Error('Request timeout')), ms);
-    return controller.signal;
-  };
-}
-
-// =====================
-// CONFIG
-// =====================
-const SERVER = 'http://localhost:5000';
-const BATAS_TERLAMBAT = "07:30";
-const todayStr = new Date().toLocaleDateString('id-ID');
-
-// =====================
-// DATABASE SISWA (fallback offline)
-// =====================
-const students = {
-  "2024001": { name: "Fauzan Adzima",         kelas: "XII" },
-  "2024002": { name: "Muhammad Arfan Alwi",   kelas: "XII" },
-  "2024003": { name: "Muhammad Dewa Saputra", kelas: "XII" },
-  "2024004": { name: "Imam Akbar Kamsad",     kelas: "XII" },
-  "2024005": { name: "Sri Eka Syam",          kelas: "XII" },
-  "2024006": { name: "Mira",                  kelas: "XII" },
-  "2024007": { name: "Sri Ayu Anna",          kelas: "XII" },
-  "2024008": { name: "Syifa Charunnisya",     kelas: "XII" },
-};
-
-// =====================
-// STATE
-// =====================
-let attendance = [];
-let serverOnline = false;
-let lastScan = { nis: '', time: 0 };
-
-// Load local backup
-try {
-  const saved = JSON.parse(localStorage.getItem('absensi_data') || '{}');
-  if (saved.date === todayStr) attendance = saved.records || [];
-} catch(e) {}
-
-function saveLocal() {
-  localStorage.setItem('absensi_data', JSON.stringify({ date: todayStr, records: attendance }));
-}
-
-// =====================
-// EXCEL STATUS BAR
-// =====================
-function setExcelStatus(online, msg, sub) {
-  serverOnline = online;
-  const dot  = document.getElementById('excel-dot');
-  const text = document.getElementById('excel-text');
-  const sub_ = document.getElementById('excel-sub');
-  dot.className  = 'edot' + (online ? '' : ' offline');
-  text.className = 'etext' + (online ? '' : ' offline');
-  text.textContent = msg;
-  sub_.textContent = sub;
-}
-
-async function checkServer() {
-  try {
-    const res = await fetch(`${SERVER}/stats`, { signal: AbortSignal.timeout(2000) });
-    if (res.ok) {
-      setExcelStatus(true, '🗂 Excel Terhubung — Data tersimpan otomatis', 'absensi_realtime.xlsx · server berjalan di localhost:5000');
-      // Sync data from server
-      await syncFromServer();
-      return true;
-    }
-  } catch(e) {}
-  setExcelStatus(false, '⚠️ Mode Offline — Excel tidak terhubung', 'Jalankan: python server.py  lalu refresh halaman ini');
-  return false;
-}
-
-async function syncFromServer() {
-  try {
-    const data = await (await fetch(`${SERVER}/list`, { signal: AbortSignal.timeout(3000) })).json();
-    if (data.length > 0) {
-      attendance = data.map(r => ({
-        nis: r.nis, name: r.name, kelas: r.kelas,
-        time: r.jam, status: r.status.toLowerCase()
-      })).reverse();
-      saveLocal();
-      renderTable();
-    }
-  } catch(e) {}
-}
-
-// Poll every 6 seconds
-setInterval(async () => {
-  if (serverOnline) await syncFromServer();
-  else await checkServer();
-}, 6000);
-
-// =====================
-// JAM BERJALAN
-// =====================
-function updateClock() {
-  const now = new Date();
-  const pad = n => String(n).padStart(2,'0');
-  const waktu = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-  const tanggal = now.toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
-  document.getElementById('live-clock').textContent = `${waktu} WIB — ${tanggal}`;
-}
-setInterval(updateClock, 1000);
-updateClock();
-
-// =====================
-// QR SCANNER
-// =====================
-const html5QrCode = new Html5Qrcode("qr-reader");
-const qrConfig = { fps: 10, qrbox: { width: 230, height: 230 } };
-
-html5QrCode.start({ facingMode: "environment" }, qrConfig, onScanSuccess, ()=>{})
-  .catch(() => html5QrCode.start({ facingMode: "user" }, qrConfig, onScanSuccess, ()=>{})
-  .catch(() => showToast('⚠️ Kamera tidak dapat diakses. Gunakan input manual NIS.', 'warning')));
-
-function onScanSuccess(text) {
-  let nis = text.trim();
-  // Parse format QR: ABSEN_MASUK|NIS:xxx|NAMA:xxx
-  if (nis.startsWith('ABSEN_MASUK|')) {
-    const parts = {};
-    nis.split('|').forEach(p => {
-      const idx = p.indexOf(':');
-      if (idx !== -1) parts[p.slice(0, idx)] = p.slice(idx + 1);
-    });
-    nis = parts['NIS'] || nis;
-  }
-  const now = Date.now();
-  if (nis === lastScan.nis && now - lastScan.time < 3000) return;
-  lastScan = { nis, time: now };
-  processNIS(nis);
-}
-
-// =====================
-// PROSES ABSENSI
-// =====================
-function getTimeStr() {
-  const now = new Date();
-  const p = n => String(n).padStart(2,'0');
-  return `${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`;
-}
-
-function isLate(timeStr) {
-  const [h, m] = timeStr.split(':').map(Number);
-  const [bh, bm] = BATAS_TERLAMBAT.split(':').map(Number);
-  return h > bh || (h === bh && m > bm);
-}
-
-async function processNIS(nis) {
-  if (!students[nis]) {
-    showToast(`❌ NIS "${nis}" tidak ditemukan dalam database!`, 'error'); return;
-  }
-  const alreadyIn = attendance.find(a => a.nis === nis);
-  if (alreadyIn) {
-    showToast(`⚠️ ${students[nis].name} sudah absen pukul ${alreadyIn.time}`, 'warning'); return;
+  // PARTICLES
+  const pContainer = document.getElementById('particles');
+  for(let i=0;i<30;i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `left:${Math.random()*100}%;animation-duration:${8+Math.random()*12}s;animation-delay:${Math.random()*10}s;width:${Math.random()>0.7?3:2}px;height:${Math.random()>0.7?3:2}px;`;
+    pContainer.appendChild(p);
   }
 
-  const time = getTimeStr();
-  const status = isLate(time) ? 'terlambat' : 'hadir';
-  const emoji  = status === 'hadir' ? '✅' : '⚠️';
+  // COUNTER ANIMATION
+  function animateCount(el, target, suffix=''){
+    let start=0;
+    const step = Math.ceil(target/60);
+    const timer = setInterval(()=>{
+      start = Math.min(start+step, target);
+      el.textContent = start.toLocaleString() + suffix;
+      if(start>=target) clearInterval(timer);
+    },30);
+  }
+  setTimeout(()=>{
+    animateCount(document.getElementById('s1'), 20);
+    animateCount(document.getElementById('s2'), 512);
+    animateCount(document.getElementById('s3'), 99, '%');
+    animateCount(document.getElementById('s4'), 14392);
+  }, 500);
 
-  // ── Kirim ke server (Excel) ──
-  if (serverOnline) {
-    try {
-      const res  = await fetch(`${SERVER}/absen`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nis }),
-        signal: AbortSignal.timeout(4000)
-      });
-      const data = await res.json();
+  // SCROLL
+  function scrollToAuth(tab){
+    if(tab) switchTab(tab);
+    document.getElementById('auth-section').scrollIntoView({behavior:'smooth'});
+  }
+  function scrollToCards(){
+    document.getElementById('cards-section').scrollIntoView({behavior:'smooth'});
+  }
 
-      if (!data.ok) {
-        if (data.duplicate) {
-          showToast(`⚠️ ${data.msg}`, 'warning'); return;
-        }
-        showToast(`❌ ${data.msg}`, 'error'); return;
-      }
+  // TABS
+  function switchTab(tab){
+    document.getElementById('tab-login').classList.toggle('active', tab==='login');
+    document.getElementById('tab-register').classList.toggle('active', tab==='register');
+    document.getElementById('panel-login').classList.toggle('active', tab==='login');
+    document.getElementById('panel-register').classList.toggle('active', tab==='register');
+  }
 
-      // Server response overrides local time (more accurate)
-      attendance.unshift({ nis, name: data.name, kelas: data.kelas, time: data.jam, status: data.status.toLowerCase() });
-      saveLocal();
-      renderTable();
-      showToast(`${emoji} ${data.name} — pukul ${data.jam} [${data.status}] 🗂 Tersimpan ke Excel!`, status === 'hadir' ? 'success' : 'warning');
-      return;
-    } catch(e) {
-      // Fallback ke offline jika server gagal
-      setExcelStatus(false, '⚠️ Server terputus — Mode Offline', 'Data hanya tersimpan di browser');
+  // TOAST
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.opacity='1';
+    t.style.transform='translateX(-50%) translateY(0)';
+    setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(80px)';},3000);
+  }
+
+  // LOGIN
+  const ADMIN = {user:'admin', pass:'neonrevolt2026'};
+  function handleLogin(){
+    const u = document.getElementById('login-user').value.trim();
+    const p = document.getElementById('login-pass').value.trim();
+    if(!u||!p){showToast('INPUT CREDENTIALS REQUIRED');return;}
+    if(u===ADMIN.user && p===ADMIN.pass){
+      showToast('ACCESS GRANTED — REDIRECTING...');
+      sessionStorage.setItem('neonrevolt_admin', 'true');
+      setTimeout(()=>{ window.location.href = 'Dashboard.html'; }, 1500);
+    } else {
+      showToast('ACCESS DENIED — INVALID CREDENTIALS');
     }
   }
-
-  // ── Offline fallback ──
-  attendance.unshift({ nis, name: students[nis].name, kelas: students[nis].kelas, time, status });
-  saveLocal();
-  renderTable();
-  showToast(`${emoji} ${students[nis].name} — pukul ${time} [${status.toUpperCase()}] (offline - belum ke Excel)`, status === 'hadir' ? 'success' : 'warning');
-}
-
-function submitManualNIS() {
-  const input = document.getElementById('manual-nis');
-  const nis = input.value.trim();
-  if (!nis) return;
-  processNIS(nis);
-  input.value = '';
-}
-
-document.getElementById('manual-nis').addEventListener('keydown', e => {
-  if (e.key === 'Enter') submitManualNIS();
-});
-
-// =====================
-// RENDER TABEL
-// =====================
-function renderTable() {
-  const q = document.getElementById('search-input').value.toLowerCase();
-  const filtered = attendance.filter(a =>
-    a.name.toLowerCase().includes(q) || 
-    a.nis.includes(q) || 
-    (a.kelas && a.kelas.toLowerCase().includes(q))
-  );
-
-  const tbody  = document.getElementById('attendance-body');
-  const noData = document.getElementById('no-data');
-
-  if (filtered.length === 0) {
-    tbody.innerHTML = ''; noData.style.display = 'block';
-  } else {
-    noData.style.display = 'none';
-    tbody.innerHTML = filtered.map((a, i) => `
-      <tr>
-        <td style="color:var(--muted);font-size:12px;font-family:'JetBrains Mono',monospace;">${i+1}</td>
-        <td><span class="nis-badge">${a.nis}</span></td>
-        <td><div class="name-cell">${a.name}</div></td>
-        <td style="color:var(--muted);font-size:12px;">${a.kelas}</td>
-        <td><span class="time-badge">${a.time}</span></td>
-        <td><span class="status-badge ${a.status}">
-          ${a.status === 'hadir' ? '● HADIR' : '◐ TERLAMBAT'}
-        </span></td>
-      </tr>
-    `).join('');
+  function handleRegister(){
+    showToast('ACCOUNT CREATED — WELCOME TO THE REVOLT');
+  }
+  function handleNav(page){
+    sendPrompt('Buka halaman ' + page + ' untuk Neon Revolt.');
   }
 
-  const hadir    = attendance.filter(a => a.status === 'hadir').length;
-  const terlambat = attendance.filter(a => a.status === 'terlambat').length;
-  document.getElementById('count-hadir').textContent    = `${hadir} Hadir`;
-  document.getElementById('count-terlambat').textContent = `${terlambat} Terlambat`;
-}
-
-// =====================
-// TOAST
-// =====================
-let toastTimer;
-function showToast(msg, type) {
-  const toast = document.getElementById('toast');
-  toast.textContent = msg;
-  toast.className = `toast ${type}`;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toast.className = 'toast'; }, 5000);
-}
-
-// =====================
-// DOWNLOAD EXCEL
-// =====================
-function downloadExcel() {
-  if (!serverOnline) {
-    showToast('⚠️ Server tidak terhubung. Jalankan python server.py terlebih dahulu.', 'warning');
-    return;
-  }
-  window.open(`${SERVER}/download`, '_blank');
-}
-
-// =====================
-// EXPORT CSV (offline)
-// =====================
-function exportCSV() {
-  if (!attendance.length) { showToast('⚠️ Tidak ada data untuk diexport!', 'warning'); return; }
-  const header = ['No','NIS','Nama Siswa','Kelas','Jam Masuk','Status','Tanggal'];
-  const rows   = attendance.map((a,i) => [i+1, a.nis, `"${a.name}"`, a.kelas, a.time, a.status.toUpperCase(), todayStr]);
-  const csv    = [header, ...rows].map(r => r.join(',')).join('\n');
-  const blob   = new Blob(['\uFEFF'+csv], { type:'text/csv;charset=utf-8;' });
-  const url    = URL.createObjectURL(blob);
-  const link   = document.createElement('a');
-  link.href    = url;
-  link.download = `absensi_${todayStr.replace(/\//g,'-')}.csv`;
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
-// =====================
-// HAPUS DATA
-// =====================
-async function clearData() {
-  if (!confirm('Yakin ingin menghapus semua data kehadiran hari ini?')) return;
-  if (serverOnline) {
-    try { await fetch(`${SERVER}/reset`, { method:'POST', signal: AbortSignal.timeout(3000) }); } catch(e) {}
-  }
-  attendance = [];
-  saveLocal();
-  renderTable();
-  showToast('🗑 Data kehadiran telah dihapus.', 'error');
-}
-
-// =====================
-// INIT
-// =====================
-renderTable();
-checkServer();
+  // KEYBOARD
+  document.addEventListener('keydown', e=>{
+    if(e.key==='Enter'){
+      const panel = document.querySelector('.form-panel.active');
+      if(panel && panel.id==='panel-login') handleLogin();
+    }
+  });
 </script>
-</body>
-</html>

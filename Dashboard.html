@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduTrack — Sistem Manajemen Sekolah</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+
+
+
+</head>
+<body>
+
+<!-- ADMIN AUTH GUARD -->
+<script>
+  (function(){
+    if(sessionStorage.getItem('neonrevolt_admin') !== 'true'){
+      // Bukan admin, redirect ke halaman utama
+      window.location.replace('index.html');
+    }
+  })();
+</script>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">NEON REVOLT</div>
+      <div class="logo-sub">Sistem Manajemen Sekolah</div>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <nav>
+      <div class="nav-item active" onclick="showPage('dashboard', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard Utama
+      </div>
+    </nav>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Area Sekolah Umum</div>
+    <nav>
+      <div class="nav-item" onclick="showPage('siswa', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Data Siswa Keseluruhan
+      </div>
+      <div class="nav-item" onclick="showPage('absensi-umum', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Absensi Harian Umum
+      </div>
+    </nav>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Area Ekstrakulikuler</div>
+    <nav>
+      <div class="nav-item" onclick="toggleSub('sub-webdev', this)" id="nav-webdev">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        Web Developer
+      </div>
+      <div class="nav-sub" id="sub-webdev" style="display:none">
+        <div class="nav-item" onclick="showPage('webdev-absensi', this)">Absensi</div>
+        <div class="nav-item" onclick="showPage('webdev-nilai', this)">Nilai</div>
+        <div class="nav-item" onclick="showPage('proyek-siswa', this); proyekInitTab('web')">📁 Proyek</div>
+      </div>
+
+      <div class="nav-item" onclick="toggleSub('sub-robotik', this)" id="nav-robotik">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M9 11V7a3 3 0 0 1 6 0v4"/><circle cx="12" cy="16" r="1"/></svg>
+        Robotik
+      </div>
+      <div class="nav-sub" id="sub-robotik" style="display:none">
+        <div class="nav-item" onclick="showPage('robotik-absensi', this)">Absensi</div>
+        <div class="nav-item" onclick="showPage('robotik-nilai', this)">Nilai</div>
+        <div class="nav-item" onclick="showPage('proyek-siswa', this); proyekInitTab('rob')">🤖 Proyek</div>
+      </div>
+    </nav>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Admin Panel</div>
+    <nav>
+      <div class="nav-item" onclick="openAdminModal(); showPage('siswa', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/><line x1="12" y1="14" x2="12" y2="20"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+        ➕ Tambah Siswa
+      </div>
+    </nav>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Absensi QR</div>
+    <nav>
+      <div class="nav-item" onclick="showPage('qr-scanner', this); initQRScanner()">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
+        Scan Absensi QR
+      </div>
+    </nav>
+  </div>
+
+  <div class="nav-section">
+    <nav>
+      <div class="nav-item" onclick="showPage('laporan', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Laporan Akhir
+      </div>
+    </nav>
+  </div>
+
+  <div style="padding: 16px 20px; margin-top: auto; border-top: 1px solid var(--border);">
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--aqua)"></div> Hadir</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--danger)"></div> Alpha</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--warning)"></div> Sakit</div>
+    </div>
+  </div>
+</aside>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="search-box">
+    <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" placeholder="Cari nama siswa secara global..." oninput="globalSearch(this.value)" />
+  </div>
+  <div class="topbar-right">
+    <div class="notif-btn" onclick="toggleNotif()" id="notif-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <div class="notif-badge">3</div>
+    </div>
+    <div class="user-chip">
+      <div class="avatar">GR</div>
+      <span class="user-name">Guru Admin</span>
+    </div>
+  </div>
+</header>
+
+<!-- NOTIF PANEL -->
+<div class="notif-panel" id="notif-panel">
+  <div class="notif-panel-head">🔔 Notifikasi Absensi</div>
+  <div class="notif-entry alert">
+    <div class="notif-entry-text">⚠️ Budi Santoso — tidak hadir 3x di Ekskul Web Dev</div>
+    <div class="notif-entry-time">Web Developer · Hari ini</div>
+  </div>
+  <div class="notif-entry alert">
+    <div class="notif-entry-text">⚠️ Rina Cahya — tidak hadir 3x di Ekskul Robotik</div>
+    <div class="notif-entry-time">Robotik · Kemarin</div>
+  </div>
+  <div class="notif-entry">
+    <div class="notif-entry-text">📋 Laporan Bulanan siap diunduh</div>
+    <div class="notif-entry-time">2 hari lalu</div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- ===== DASHBOARD ===== -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <div>
+        <div class="page-title"><span class="pulse-dot"></span>Dashboard Utama</div>
+        <div class="page-subtitle">Ringkasan seluruh kegiatan sekolah — <span id="today-date"></span></div>
+      </div>
+    </div>
+
+    <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr);">
+      <div class="stat-card">
+        <div class="stat-label">Total Siswa</div>
+        <div class="stat-value aqua">156</div>
+        <div class="stat-sub">Semua kelas aktif</div>
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Hadir Hari Ini</div>
+        <div class="stat-value">142</div>
+        <div class="stat-sub" style="color:var(--aqua)">91.0% kehadiran</div>
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Peserta Web Dev</div>
+        <div class="stat-value">8</div>
+        <div class="stat-sub">Ekskul aktif</div>
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Peserta Robotik</div>
+        <div class="stat-value">8</div>
+        <div class="stat-sub">Ekskul aktif</div>
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M9 11V7a3 3 0 0 1 6 0v4"/><circle cx="12" cy="16" r="1"/></svg></div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="section-card">
+        <div class="section-head">
+          <div class="section-title"><div class="dot"></div> Kehadiran Mingguan (Sekolah Umum)</div>
+        </div>
+        <div class="section-body">
+          <div class="mini-chart" id="mini-chart-dash"></div>
+          <div style="display:flex;gap:8px;margin-top:4px" id="mini-chart-labels"></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-head">
+          <div class="section-title"><div class="dot"></div> Aktivitas Terbaru</div>
+        </div>
+        <div class="section-body">
+          <div class="activity-list">
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--aqua)"></div>
+              <div><div class="activity-text">Absensi Web Dev Pertemuan 8 dicatat oleh Guru Pembina</div><div class="activity-time">10 menit lalu</div></div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--warning)"></div>
+              <div><div class="activity-text">Budi Santoso — absen ke-3 di ekskul Web Dev ⚠️</div><div class="activity-time">1 jam lalu</div></div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--aqua)"></div>
+              <div><div class="activity-text">Nilai Project Robotik Kelompok B telah diinput</div><div class="activity-time">2 jam lalu</div></div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--danger)"></div>
+              <div><div class="activity-text">3 siswa tidak hadir tanpa keterangan hari ini</div><div class="activity-time">Pagi ini</div></div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--aqua)"></div>
+              <div><div class="activity-text">Siswa baru: Anisa Putri ditambahkan ke Kelas X-A</div><div class="activity-time">Kemarin</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="section-card">
+        <div class="section-head">
+          <div class="section-title"><div class="dot"></div> Rata-rata Nilai Ekskul</div>
+        </div>
+        <div class="section-body">
+          <div style="margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--text-secondary)">Web Developer</span><span style="font-size:12px;font-weight:600;color:var(--aqua)">82.5</span></div>
+            <div class="progress-wrap"><div class="progress-fill" style="width:82.5%"></div></div>
+          </div>
+          <div style="margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--text-secondary)">Robotik — Perakitan</span><span style="font-size:12px;font-weight:600;color:var(--aqua)">77.8</span></div>
+            <div class="progress-wrap"><div class="progress-fill" style="width:77.8%"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--text-secondary)">Robotik — Pemrograman</span><span style="font-size:12px;font-weight:600;color:var(--aqua)">74.3</span></div>
+            <div class="progress-wrap"><div class="progress-fill" style="width:74.3%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-head">
+          <div class="section-title"><div class="dot"></div> Kompetisi Terdekat</div>
+        </div>
+        <div class="section-body">
+          <div class="comp-card">
+            <div class="comp-title">🏆 Lomba Robotik Nasional 2025</div>
+            <div class="comp-date">📅 15 Agustus 2025 — Jakarta Convention Center</div>
+            <div class="comp-meta">
+              <span class="badge badge-amber">28 Hari Lagi</span>
+              <span class="badge badge-aqua">Tim Robotik SMA</span>
+            </div>
+          </div>
+          <div style="height:10px"></div>
+          <div class="comp-card" style="border-color:var(--border);background:transparent">
+            <div class="comp-title" style="color:var(--text-primary);font-size:12px">Web Design Competition — Provinsi</div>
+            <div class="comp-date">📅 3 September 2025 — Online</div>
+            <div class="comp-meta">
+              <span class="badge badge-gray">47 Hari Lagi</span>
+              <span class="badge badge-aqua">Tim Web Dev</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DATA SISWA ===== -->
+  <div class="page" id="page-siswa">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Data Siswa Keseluruhan</div>
+        <div class="page-subtitle">Database lengkap semua murid</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <select class="filter-sel" onchange="filterSiswa(this.value)">
+          <option value="">Semua Kelas</option>
+          <option value="X-A">Kelas X-A</option>
+          <option value="X-B">Kelas X-B</option>
+          <option value="XI-A">Kelas XI-A</option>
+          <option value="XI-B">Kelas XI-B</option>
+          <option value="XII">Kelas XII</option>
+        </select>
+        <button class="btn btn-primary" onclick="openAdminModal()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Tambah Siswa Baru
+        </button>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-title"><div class="dot"></div> Daftar Siswa</div>
+        <span style="font-size:11px;color:var(--text-muted)" id="siswa-count">Menampilkan 12 siswa</span>
+      </div>
+      <div class="section-body" style="padding:0">
+        <div class="table-wrap">
+          <table id="tabel-siswa">
+            <thead>
+              <tr>
+                <th style="width:40px">#</th>
+                <th>Foto</th>
+                <th>Nama Siswa</th>
+                <th>NISN</th>
+                <th>Kelas</th>
+                <th>Jenis Kelamin</th>
+                <th>Ekstrakulikuler</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-siswa"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ABSENSI UMUM ===== -->
+  <div class="page" id="page-absensi-umum">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Absensi Harian Umum</div>
+        <div class="page-subtitle">Rekap kehadiran siswa — semua kelas</div>
+      </div>
+      <div class="filter-row">
+        <select class="filter-sel"><option>Senin, 7 Jul 2025</option><option>Selasa, 8 Jul 2025</option></select>
+        <select class="filter-sel"><option>Semua Kelas</option><option>X-A</option><option>X-B</option></select>
+      </div>
+    </div>
+
+    <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+      <div class="stat-card"><div class="stat-label">Total Siswa</div><div class="stat-value aqua">156</div></div>
+      <div class="stat-card"><div class="stat-label">Hadir</div><div class="stat-value" style="color:var(--aqua)">142</div></div>
+      <div class="stat-card"><div class="stat-label">Sakit / Izin</div><div class="stat-value" style="color:var(--warning)">8</div></div>
+      <div class="stat-card"><div class="stat-label">Alpha</div><div class="stat-value" style="color:var(--danger)">6</div></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-title"><div class="dot"></div> Rekap Absensi Hari Ini</div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--aqua)"></div> Hadir</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--warning)"></div> Sakit/Izin</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--danger)"></div> Alpha</div>
+        </div>
+      </div>
+      <div class="section-body" style="padding:0">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Nama</th><th>Kelas</th><th>Ekskul</th><th>Status</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Ahmad Fauzi</td><td>X-A</td><td><span class="ekskul-tag tag-webdev">Web Dev</span></td><td><span class="badge badge-aqua">Hadir</span></td><td>—</td></tr>
+              <tr><td>2</td><td>Budi Santoso</td><td>X-A</td><td><span class="ekskul-tag tag-webdev">Web Dev</span></td><td><span class="badge badge-red">Alpha</span></td><td>Tanpa keterangan</td></tr>
+              <tr><td>3</td><td>Citra Dewi</td><td>X-B</td><td><span class="ekskul-tag tag-robotik">Robotik</span></td><td><span class="badge badge-aqua">Hadir</span></td><td>—</td></tr>
+              <tr><td>4</td><td>Dani Pratama</td><td>XI-A</td><td><span class="ekskul-tag tag-robotik">Robotik</span></td><td><span class="badge badge-amber">Sakit</span></td><td>Surat dokter</td></tr>
+              <tr><td>5</td><td>Eka Wulandari</td><td>XI-A</td><td><span class="ekskul-tag tag-webdev">Web Dev</span></td><td><span class="badge badge-aqua">Hadir</span></td><td>—</td></tr>
+              <tr><td>6</td><td>Fajar Nugraha</td><td>XI-B</td><td><span class="ekskul-tag tag-none">Tidak ada</span></td><td><span class="badge badge-aqua">Hadir</span></td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WEB DEV ABSENSI ===== -->
+  <div class="page" id="page-webdev-absensi">
+    <div class="page-header">
+      <div>
+        <div class="page-title">
+          <span style="color:var(--text-muted);font-family:'Space Grotesk';font-size:14px;font-weight:400">Ekstrakulikuler /</span> Web Developer — Absensi
+        </div>
+        <div class="page-subtitle">8 siswa · Semester Ganjil 2025/2026</div>
+      </div>
+    </div>
+
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat-card">
+        <div class="stat-label">Total Siswa</div>
+        <div class="stat-value aqua">8</div>
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Rata-rata Kehadiran</div>
+        <div class="stat-value">87.5<span style="font-size:16px">%</span></div>
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Progress Materi</div>
+        <div class="stat-value">20%<span style="font-size:16px">%</span></div>
+        <div class="stat-sub">HTML/CSS: selesai · JS: 30%</div>
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-title"><div class="dot"></div> Tabel Absensi Web Developer</div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--aqua)"></div> H</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--danger)"></div> A</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--warning)"></div> S</div>
+          </div>
+          <button onclick="tambahSiswaAbsensi('tbody-webdev')" style="padding:4px 10px;font-size:11px;background:rgba(0,247,255,0.15);color:var(--aqua);border:1px solid rgba(0,247,255,0.3);border-radius:6px;cursor:pointer;font-weight:600">+ Tambah Siswa</button>
+        </div>
+      </div>
+      <div class="section-body" style="padding:0">
+        <div class="table-wrap">
+          <table id="tabel-webdev-absensi">
+            <thead>
+              <tr>
+                <th style="min-width:140px">Nama Siswa <span style="font-size:9px;color:var(--text-muted);font-weight:400">(2x klik = edit)</span></th>
+                <th class="check-cell">S1</th>
+                <th class="check-cell">R2</th>
+                <th class="check-cell">S2</th>
+                <th class="check-cell">R3</th>
+                <th class="check-cell">S3</th>
+                <th class="check-cell">R4</th>
+                <th class="check-cell">S4</th>
+                <th class="check-cell">R5</th>
+                <th style="min-width:70px;text-align:center">Total</th>
+                <th style="min-width:70px;text-align:center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-webdev"></tbody>
+          </table>
+        </div>
+        <div class="summary-inline" style="padding:10px 18px">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--aqua)"></div> Klik untuk toggle status</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WEB DEV NILAI ===== -->
+  <div class="page" id="page-webdev-nilai">
+    <div class="page-header">
+      <div>
+        <div class="page-title">
+          <span style="color:var(--text-muted);font-family:'Space Grotesk';font-size:14px;font-weight:400">Ekstrakulikuler /</span> Web Developer — Nilai
+        </div>
+        <div class="page-subtitle">Grid penilaian 8 siswa</div>
+      </div>
+      <button class="btn btn-ghost" onclick="exportNilai('webdev')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export Nilai
+      </button>
+    </div>
+    <div class="cards-grid" id="grid-webdev-nilai"></div>
+
+    <!-- PERINGKAT NILAI WEB DEVELOPER -->
+    <div class="section-card" style="margin-top:24px" id="leaderboard-webdev-wrap">
+      <div class="section-head">
+        <div class="section-title"><div class="dot"></div> 🏆 Peringkat Nilai — Web Developer</div>
+        <span style="font-size:11px;color:var(--text-muted)">Berdasarkan rata-rata semua mata penilaian</span>
+      </div>
+      <div class="section-body" style="padding:0">
+        <div id="leaderboard-webdev"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ROBOTIK ABSENSI ===== -->
+  <div class="page" id="page-robotik-absensi">
+    <div class="page-header">
+      <div>
+        <div class="page-title">
+          <span style="color:var(--text-muted);font-family:'Space Grotesk';font-size:14px;font-weight:400">Ekstrakulikuler /</span> Robotik — Absensi
+        </div>
+        <div class="page-subtitle">8 siswa · Semester Ganjil 2025/2026</div>
+      </div>
+    </div>
+
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat-card">
+        <div class="stat-label">Total Siswa</div>
+        <div class="stat-value aqua">8</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Status Kit Robotik</div>
+        <div class="stat-value" style="font-size:18px;color:var(--warning)">6 Dipakai</div>
+        <div class="stat-sub">2 unit tersedia</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Kompetisi Terdekat</div>
+        <div class="stat-value" style="font-size:16px">15 Agt</div>
+        <div class="stat-sub" style="color:var(--warning)">28 hari lagi</div>
+      </div>
+    </div>
+
+    <div class="section-card" style="margin-bottom:16px">
+      <div class="section-head"><div class="section-title"><div class="dot"></div> Status Alat/Kit Robotik</div></div>
+      <div class="section-body">
+        <div class="kit-grid">
+          <div class="kit-item"><div class="kit-name">Arduino Kit A</div><div class="kit-status used">Dipakai</div></div>
+          <div class="kit-item"><div class="kit-name">Arduino Kit B</div><div class="kit-status ok">Tersedia</div></div>
+          <div class="kit-item"><div class="kit-name">Sensor Set 1</div><div class="kit-status used">Dipakai</div></div>
+          <div class="kit-item"><div class="kit-name">Sensor Set 2</div><div class="kit-status used">Dipakai</div></div>
+          <div class="kit-item"><div class="kit-name">Motor DC Set</div><div class="kit-status used">Dipakai</div></div>
+          <div class="kit-item"><div class="kit-name">Breadboard Set</div><div class="kit-status ok">Tersedia</div></div>
+          <div class="kit-item"><div class="kit-name">Robot Arm Kit</div><div class="kit-status used">Dipakai</div></div>
+          <div class="kit-item"><div class="kit-name">Raspberry Pi</div><div class="kit-status used">Dipakai</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-title"><div class="dot"></div> Tabel Absensi Robotik</div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--aqua)"></div> H</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--danger)"></div> A</div>
+            <div class="legend-item"><div class="legend-dot" style="background:var(--warning)"></div> S</div>
+          </div>
+          <button onclick="tambahSiswaAbsensi('tbody-robotik')" style="padding:4px 10px;font-size:11px;background:rgba(0,247,255,0.15);color:var(--aqua);border:1px solid rgba(0,247,255,0.3);border-radius:6px;cursor:pointer;font-weight:600">+ Tambah Siswa</button>
+        </div>
+      </div>
+      <div class="section-body" style="padding:0">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="min-width:140px">Nama Siswa <span style="font-size:9px;color:var(--text-muted);font-weight:400">(2x klik = edit)</span></th>
+                <th class="check-cell">S1</th>
+                <th class="check-cell">R2</th>
+                <th class="check-cell">S2</th>
+                <th class="check-cell">R3</th>
+                <th class="check-cell">S3</th>
+                <th class="check-cell">R4</th>
+                <th class="check-cell">S4</th>
+                <th class="check-cell">P8</th>
+                <th style="min-width:70px;text-align:center">Total</th>
+                <th style="min-width:70px;text-align:center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-robotik"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<!-- -------------------------------------------------------------------------------------------------------------------------------------------- -->
+  <!-- ===== ROBOTIK NILAI ===== -->
+
+
+  <div class="page" id="page-robotik-nilai">
+    <div class="page-header">
+      <div>
+        <div class="page-title">
+          <span style="color:var(--text-muted);font-family:'Space Grotesk';font-size:14px;font-weight:400">Ekstrakulikuler /</span> Robotik — Nilai
+        </div>
+        <div class="page-subtitle">Grid penilaian 8 siswa</div>
+      </div>
+      <button class="btn btn-ghost" onclick="exportNilai('robotik')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export Nilai
+      </button>
+    </div>
+    <div class="cards-grid" id="grid-robotik-nilai"></div>
+
+    <!-- PERINGKAT NILAI ROBOTIK -->
+    <div class="section-card" style="margin-top:24px" id="leaderboard-robotik-wrap">
+      <div class="section-head">
+        <div class="section-title"><div class="dot"></div> 🏆 Peringkat Nilai — Robotik</div>
+        <span style="font-size:11px;color:var(--text-muted)">Berdasarkan rata-rata semua mata penilaian</span>
+      </div>
+      <div class="section-body" style="padding:0">
+        <div id="leaderboard-robotik"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== LAPORAN ===== -->
+  <div class="page" id="page-laporan">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Laporan Akhir</div>
+        <div class="page-subtitle">Rekap semester & cetak laporan</div>
+      </div>
+      <button class="btn btn-primary" onclick="exportLaporan()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Unduh Laporan CSV
+      </button>
+    </div>
+
+    <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+      <div class="stat-card"><div class="stat-label">Rata-rata Kehadiran Sekolah</div><div class="stat-value aqua">91<span style="font-size:16px">%</span></div></div>
+      <div class="stat-card"><div class="stat-label">Rata-rata Nilai Web Dev</div><div class="stat-value">82.5</div></div>
+      <div class="stat-card"><div class="stat-label">Rata-rata Nilai Robotik</div><div class="stat-value">78.2</div></div>
+      <div class="stat-card"><div class="stat-label">Siswa Berprestasi</div><div class="stat-value aqua">4</div></div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="section-card">
+        <div class="section-head"><div class="section-title"><div class="dot"></div> Top 4 Siswa Web Developer</div></div>
+        <div class="section-body" style="padding:0">
+          <table>
+            <thead><tr><th>Nama</th><th>Logika</th><th>UI/UX</th><th>Project</th><th>Rata-rata</th></tr></thead>
+            <tbody>
+              <tr><td>Rosmwati</td><td>90</td><td>88</td><td>92</td><td><span style="color:var(--aqua);font-weight:700">90.0</span></td></tr>
+              <tr><td>Sri Ayu Anna</td><td>85</td><td>90</td><td>88</td><td><span style="color:var(--aqua);font-weight:700">87.7</span></td></tr>
+              <tr><td>Fadel Jr</td><td>82</td><td>85</td><td>87</td><td><span style="color:var(--aqua);font-weight:700">84.7</span></td></tr>
+              <tr><td>Zaskya Kirani P</td><td>78</td><td>80</td><td>84</td><td><span style="color:var(--aqua);font-weight:700">80.7</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+<!-- ----------------------------------------------------------------------------------------------------------------------------------- -->
+<!-- MENGANTI DATA - DATA DI BAGIAN LAPORAN AKHIR -->
+
+
+      <div class="section-card">
+        <div class="section-head"><div class="section-title"><div class="dot"></div> Top 4 Siswa Robotik</div></div>
+        <div class="section-body" style="padding:0">
+          <table>
+            <thead><tr><th>Nama</th><th>Hardware</th><th>Mikro</th><th>Debug</th><th>Rata-rata</th></tr></thead>
+            <tbody>
+              <tr><td>Citra Dewi</td><td>82</td><td>85</td><td>90</td><td><span style="color:var(--aqua);font-weight:700">87.7</span></td></tr>
+              <tr><td>Febri Anto</td><td>84</td><td>88</td><td>80</td><td><span style="color:var(--aqua);font-weight:700">84.0</span></td></tr>
+              <tr><td>Gani Putra</td><td>80</td><td>78</td><td>85</td><td><span style="color:var(--aqua);font-weight:700">81.0</span></td></tr>
+              <tr><td>Haris Maulana</td><td>75</td><td>80</td><td>78</td><td><span style="color:var(--aqua);font-weight:700">77.7</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-head"><div class="section-title"><div class="dot"></div> Catatan Guru Pembina</div></div>
+      <div class="section-body">
+        <div style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:8px;padding:14px;font-size:13px;color:var(--text-secondary);line-height:1.7">
+          Secara keseluruhan, perkembangan ekstrakulikuler semester ini cukup memuaskan. Tim Web Developer menunjukkan kemajuan signifikan pada pemahaman HTML/CSS, namun JavaScript perlu mendapat perhatian lebih. Tim Robotik siap mengikuti kompetisi nasional dengan persiapan perakitan hardware yang solid. Rekomendasikan sesi latihan tambahan 2x seminggu menjelang kompetisi.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- -------------------------------------------------------------------------------------------------------- -->
+
+  <!-- ===== QR SCAN ABSENSI ===== -->
+  <div class="page" id="page-qr-scanner">
+    <div class="page-header">
+      <div>
+        <div class="page-title"><span class="pulse-dot"></span>Scan Absensi QR Code</div>
+        <div class="page-subtitle">SMK ISLAM AR-RTIHAH — Scan QR / input NIS untuk catat kehadiran</div>
+      </div>
+      <div class="qr-clock" id="qr-live-clock">--:--:--</div>
+    </div>
+
+    <!-- Server status bar -->
+    <div class="server-bar" id="qr-server-bar">
+      <div class="s-dot offline" id="qr-s-dot"></div>
+      <span class="s-text offline" id="qr-s-text">🔌 Menghubungkan ke server Excel...</span>
+      <span class="s-sub" id="qr-s-sub">localhost:5000 · python server.py</span>
+    </div>
+
+    <div class="qr-page-grid">
+      <!-- LEFT: Scanner -->
+      <div>
+        <div class="section-card">
+          <div class="section-head">
+            <div class="section-title"><div class="dot"></div> QR Code Scanner</div>
+            <div id="qr-cam-status" style="font-size:10px;color:var(--text-muted)">Menginisialisasi kamera...</div>
+          </div>
+          <div class="section-body">
+            <div class="qr-frame-wrap" id="qr-frame-wrap">
+              <div id="qr-reader"></div>
+            </div>
+            <div id="qr-toast" class="qr-toast"></div>
+
+            <div class="manual-section">
+              <div class="manual-label">Input Manual NIS</div>
+              <div class="manual-row">
+                <input type="text" id="qr-manual-nis" placeholder="Ketik NIS siswa, tekan Enter..." maxlength="20" />
+                <button class="btn btn-primary" onclick="qrSubmitManual()">Absen</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="qr-hint" style="margin-top:12px">
+          <strong>📋 Daftar NIS Terdaftar:</strong><br>
+          97154570 — Fitri Milzaena<br>
+          92490860 — Muh Fadil Firmansyah<br>
+          649413349 — Rina<br>
+          99636633 — Rosma<br>
+          97690676 — Sri Ayu Anna<br>
+          31056417770 — Suniati<br>
+          88341137 — Zaskya Kirani Putri Jr.<br>
+          105121702 — Muh. Fadel jr.<br>
+          <span style="color:var(--text-muted);font-size:10px;display:block;margin-top:6px">
+            💡 Scan QR berisi NIS, atau ketik NIS di atas. Terlambat setelah pukul 15:00.
+          </span>
+        </div>
+      </div>
+
+      <!-- RIGHT: Attendance Table -->
+      <div class="section-card qr-table-card">
+        <div class="section-head" style="flex-wrap:wrap;gap:10px;border-bottom:none;padding-bottom:0;">
+          <div class="section-title"><div class="dot"></div> Kehadiran Hari Ini</div>
+          <div class="qr-stats-pills">
+            <span class="qr-pill qr-pill-hadir" id="qr-count-hadir">0 Hadir</span>
+            <span class="qr-pill qr-pill-terlambat" id="qr-count-terlambat">0 Terlambat</span>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; padding:0 16px 10px; border-bottom:1px solid var(--border)">
+           <button class="btn btn-ghost active" id="btn-tab-robotik" onclick="qrSwitchTab('robotik')">Robotik</button>
+           <button class="btn btn-ghost" id="btn-tab-webdev" onclick="qrSwitchTab('webdev')">Web Developer</button>
+        </div>
+
+        <div style="padding:10px 16px;border-bottom:1px solid var(--border)">
+          <div class="search-box" style="margin:0;padding:0;border:none;background:none">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" placeholder="Cari nama atau NIS..." id="qr-search" oninput="qrRenderTable()" style="width:100%" />
+          </div>
+        </div>
+        <div class="qr-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>NIS</th>
+                <th>Nama Siswa</th>
+                <th>Kelas</th>
+                <th>Jam Masuk</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="qr-tbody"></tbody>
+          </table>
+          <div id="qr-no-data" class="no-data-qr">
+            <div class="nd-icon">📷</div>
+            <p style="font-size:13px;color:var(--text-secondary)">Belum ada data kehadiran hari ini.</p>
+            <p style="font-size:11px;color:var(--text-muted);margin-top:4px">Scan QR Code atau input manual NIS untuk mulai.</p>
+          </div>
+        </div>
+        <div class="qr-footer">
+          <button class="btn btn-ghost" onclick="qrDownloadExcel()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download Excel
+          </button>
+          <button class="btn btn-ghost" onclick="qrExportCSV()">
+            Export CSV
+          </button>
+          <button class="btn btn-danger" onclick="qrClearData()" style="font-size:11px;padding:6px 10px">
+            🗑 Hapus Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===== PROYEK SISWA ===== -->
+  <div class="page" id="page-proyek-siswa">
+
+    <!-- Lightbox -->
+    <div id="pry-lightbox" onclick="pryCloseLightbox()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:9999;place-items:center;cursor:zoom-out;">
+      <img id="pry-lightbox-img" src="" style="max-width:90vw;max-height:90vh;border-radius:12px;">
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="pry-edit-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:500;place-items:center;">
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:16px;width:100%;max-width:500px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:pry-modal-in .2s ease;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+          <span id="pry-edit-title" style="font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:var(--aqua)">Edit Entri</span>
+          <button onclick="pryCloseEdit()" class="btn btn-ghost" style="padding:4px 10px;border:none;">✕</button>
+        </div>
+        <div id="pry-edit-body"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:20px;">
+          <button class="btn btn-ghost" onclick="pryCloseEdit()">Batal</button>
+          <button class="btn btn-primary" onclick="prySaveEdit()">Simpan Perubahan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="pry-toasts" style="position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:8px;z-index:400;pointer-events:none;"></div>
+
+    <div class="page-header">
+      <div>
+        <div class="page-title"><span class="pulse-dot"></span>Dashboard Proyek Siswa</div>
+        <div class="page-subtitle" id="pry-today-label">—</div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span id="pry-day-badge" style="font-size:11px;padding:4px 12px;border-radius:20px;border:1px solid var(--border);color:var(--text-secondary);background:var(--bg-card);">—</span>
+      </div>
+    </div>
+
+    <!-- Schedule Banner -->
+    <div id="pry-schedule-banner" style="display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:10px;border:1px solid var(--border);background:var(--bg-card);margin-bottom:24px;font-size:13px;">
+      <span id="pry-sch-icon" style="font-size:18px;">📅</span>
+      <div>
+        <strong id="pry-sch-title" style="display:block;margin-bottom:2px;">—</strong>
+        <span id="pry-sch-desc" style="color:var(--text-secondary);font-size:12px;">—</span>
+        <div id="pry-sch-pills" style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;"></div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div style="display:flex;gap:4px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:4px;width:fit-content;margin-bottom:24px;">
+      <button id="pry-tab-web" class="btn btn-primary" onclick="pryTab('web')" style="display:flex;align-items:center;gap:6px;font-size:12px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        Web Developer <span id="pry-cnt-web" style="background:rgba(0,229,195,.15);color:var(--aqua);padding:1px 7px;border-radius:20px;font-size:10px;">0</span>
+      </button>
+      <button id="pry-tab-rob" class="btn btn-ghost" onclick="pryTab('rob')" style="display:flex;align-items:center;gap:6px;font-size:12px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M9 11V7a3 3 0 0 1 6 0v4"/><circle cx="12" cy="16" r="1"/></svg>
+        Robotik <span id="pry-cnt-rob" style="background:rgba(255,255,255,.06);color:var(--text-secondary);padding:1px 7px;border-radius:20px;font-size:10px;">0</span>
+      </button>
+    </div>
+
+    <!-- ── WEB SECTION ── -->
+    <div id="pry-sec-web">
+      <!-- Upload Card -->
+      <div class="section-card" style="margin-bottom:20px;">
+        <div class="section-head">
+          <div class="section-title"><div class="dot"></div> Upload File Proyek Web Developer</div>
+          <span style="font-size:10px;color:var(--text-muted);font-family:monospace;">Jadwal: Rabu &amp; Sabtu</span>
+        </div>
+        <div class="section-body">
+          <div id="pry-web-lock" style="display:none;align-items:center;gap:10px;padding:12px 16px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--text-muted);margin-bottom:14px;">
+            🔒 <span>Upload Web Developer hanya aktif pada <strong style="color:var(--text-secondary)">Rabu</strong> dan <strong style="color:var(--text-secondary)">Sabtu</strong>. Hari ini: <span id="pry-web-lock-day">—</span></span>
+          </div>
+          <div id="pry-web-dropzone" style="border:2px dashed var(--border);border-radius:10px;padding:36px 20px;text-align:center;cursor:pointer;transition:.2s;background:var(--bg-secondary);"
+            onclick="document.getElementById('pry-web-input').click()"
+            ondragover="event.preventDefault();this.style.borderColor='var(--aqua)';this.style.background='var(--aqua-glow)'"
+            ondragleave="this.style.borderColor='';this.style.background='var(--bg-secondary)'"
+            ondrop="event.preventDefault();this.style.borderColor='';this.style.background='var(--bg-secondary)';if(!this.classList.contains('pry-locked'))pryHandleWebFiles(event.dataTransfer.files)">
+            <div style="font-size:32px;margin-bottom:8px;">📁</div>
+            <div style="font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;margin-bottom:4px;">Klik atau seret file ke sini</div>
+            <div style="font-size:12px;color:var(--text-secondary);">File coding proyek Web Developer</div>
+            <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px;">
+              <span style="font-size:10px;font-family:monospace;padding:2px 8px;border-radius:4px;background:var(--bg-primary);border:1px solid var(--border);color:var(--text-secondary)">.html</span>
+              <span style="font-size:10px;font-family:monospace;padding:2px 8px;border-radius:4px;background:var(--bg-primary);border:1px solid var(--border);color:var(--text-secondary)">.css</span>
+              <span style="font-size:10px;font-family:monospace;padding:2px 8px;border-radius:4px;background:var(--bg-primary);border:1px solid var(--border);color:var(--text-secondary)">.js</span>
+              <span style="font-size:10px;font-family:monospace;padding:2px 8px;border-radius:4px;background:var(--bg-primary);border:1px solid var(--border);color:var(--text-secondary)">.zip</span>
+              <span style="font-size:10px;font-family:monospace;padding:2px 8px;border-radius:4px;background:var(--bg-primary);border:1px solid var(--border);color:var(--text-secondary)">.ts</span>
+            </div>
+            <input type="file" id="pry-web-input" multiple accept=".html,.css,.js,.zip,.ts,.json,.jsx,.tsx,.vue,.py,.php" style="display:none" onchange="pryHandleWebFiles(this.files)">
+          </div>
+          <div style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:160px;">
+              <label style="display:block;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;">Nama Siswa</label>
+              <input type="text" id="pry-web-student" class="form-input" placeholder="e.g. Budi Santoso">
+            </div>
+            <div style="flex:1;min-width:160px;">
+              <label style="display:block;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;">Catatan</label>
+              <input type="text" id="pry-web-note" class="form-input" placeholder="e.g. Tugas Pertemuan 3">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Archive Web -->
+      <div class="section-card">
+        <div class="section-head">
+          <div class="section-title"><div class="dot"></div> Arsip File Web Developer</div>
+          <button class="btn btn-ghost" onclick="pryClearAll('web')" style="font-size:11px;color:var(--danger);border-color:rgba(255,77,109,.3);">🗑 Hapus Semua</button>
+        </div>
+        <div class="section-body" id="pry-web-archive">
+          <div style="text-align:center;padding:40px 20px;color:var(--text-muted);">
+            <div style="font-size:36px;margin-bottom:12px;">🗂️</div>
+            <div style="font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:600;margin-bottom:4px;">Belum ada file</div>
+            <div style="font-size:12px;">Upload file proyek untuk mulai mengarsipkan</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ROBOTIK SECTION ── -->
+    <div id="pry-sec-rob" style="display:none;">
+      <!-- Upload Card -->
+      <div class="section-card" style="margin-bottom:20px;">
+        <div class="section-head">
+          <div class="section-title"><div class="dot"></div> Upload Proyek Robotik</div>
+          <span style="font-size:10px;color:var(--text-muted);font-family:monospace;">Jadwal: Kamis</span>
+        </div>
+        <div class="section-body">
+          <div id="pry-rob-lock" style="display:none;align-items:center;gap:10px;padding:12px 16px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--text-muted);margin-bottom:14px;">
+            🔒 <span>Upload Robotik hanya aktif pada <strong style="color:var(--text-secondary)">Kamis</strong>. Hari ini: <span id="pry-rob-lock-day">—</span></span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+            <div>
+              <label style="display:block;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;">Nama Siswa</label>
+              <input type="text" id="pry-rob-student" class="form-input" placeholder="e.g. Rina Cahya">
+            </div>
+            <div>
+              <label style="display:block;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;">Judul Proyek</label>
+              <input type="text" id="pry-rob-title" class="form-input" placeholder="e.g. Robot Line Follower">
+            </div>
+          </div>
+          <div style="margin-bottom:14px;">
+            <label style="display:block;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;">Catatan / Deskripsi</label>
+            <textarea id="pry-rob-note" class="form-input" rows="3" style="resize:none;" placeholder="Komponen yang digunakan, kendala, hasil, dll..."></textarea>
+          </div>
+          <div style="margin-bottom:16px;">
+            <label style="display:block;font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;">Upload Foto (JPG / PNG)</label>
+            <div id="pry-rob-dropzone" style="border:2px dashed var(--border);border-radius:10px;padding:28px 20px;text-align:center;cursor:pointer;transition:.2s;background:var(--bg-secondary);"
+              onclick="document.getElementById('pry-rob-img-input').click()"
+              ondragover="event.preventDefault();this.style.borderColor='var(--aqua)'"
+              ondragleave="this.style.borderColor=''"
+              ondrop="event.preventDefault();this.style.borderColor='';if(!this.classList.contains('pry-locked'))pryHandleRobImg(event.dataTransfer.files[0])">
+              <div style="font-size:28px;margin-bottom:6px;">📸</div>
+              <div style="font-size:12px;color:var(--text-secondary);">Klik atau seret gambar JPG / PNG</div>
+              <input type="file" id="pry-rob-img-input" accept=".jpg,.jpeg,.png,image/jpeg,image/png" style="display:none" onchange="pryHandleRobImg(this.files[0])">
+            </div>
+            <div id="pry-rob-img-prev" style="display:none;margin-top:10px;">
+              <img id="pry-rob-thumb" src="" style="max-height:150px;border-radius:8px;border:1px solid var(--border);">
+              <button onclick="pryClearRobImg()" style="display:block;margin-top:6px;font-size:11px;color:var(--danger);background:transparent;border:none;cursor:pointer;">✕ Hapus foto</button>
+            </div>
+          </div>
+          <button id="pry-rob-save-btn" class="btn btn-primary" onclick="prySaveRob()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Simpan Entri
+          </button>
+        </div>
+      </div>
+
+      <!-- Archive Rob -->
+      <div class="section-card">
+        <div class="section-head">
+          <div class="section-title"><div class="dot"></div> Arsip Proyek Robotik</div>
+          <button class="btn btn-ghost" onclick="pryClearAll('rob')" style="font-size:11px;color:var(--danger);border-color:rgba(255,77,109,.3);">🗑 Hapus Semua</button>
+        </div>
+        <div class="section-body" id="pry-rob-archive">
+          <div style="text-align:center;padding:40px 20px;color:var(--text-muted);">
+            <div style="font-size:36px;margin-bottom:12px;">🤖</div>
+            <div style="font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:600;margin-bottom:4px;">Belum ada entri</div>
+            <div style="font-size:12px;">Upload proyek Robotik untuk mulai mengarsipkan</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /page-proyek-siswa -->
+
+</main>
+
+<!-- ADMIN MODAL -->
+<div class="modal-overlay" id="admin-modal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modal-title">Tambah Siswa Baru</h3>
+      <button class="btn btn-ghost" style="padding:4px 8px;border:none" onclick="closeAdminModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="admin-id">
+      <div class="form-group">
+        <label>Nama Lengkap</label>
+        <input type="text" id="admin-nama" class="form-input" placeholder="Masukkan nama siswa...">
+      </div>
+      <div class="form-group">
+        <label>NISN / NIS</label>
+        <input type="text" id="admin-nisn" class="form-input" placeholder="Masukkan NISN / NIS...">
+      </div>
+      <div class="form-group">
+        <label>Kelas</label>
+        <select id="admin-kelas" class="form-input">
+          <option value="X-A">Kelas X-A</option>
+          <option value="X-B">Kelas X-B</option>
+          <option value="XI-A">Kelas XI-A</option>
+          <option value="XI-B">Kelas XI-B</option>
+          <option value="XII">Kelas XII</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Jenis Kelamin</label>
+        <select id="admin-jk" class="form-input">
+          <option value="L">Laki-laki</option>
+          <option value="P">Perempuan</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Ekstrakulikuler</label>
+        <select id="admin-ekskul" class="form-input">
+          <option value="none">Tidak ada</option>
+          <option value="robotik">Robotik</option>
+          <option value="webdev">Web Developer</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeAdminModal()">Batal</button>
+      <button class="btn btn-primary" onclick="saveAdminSiswa()">Simpan Data</button>
+    </div>
+  </div>
+</div>
+<!-- WELCOME NOTIFICATION OVERLAY -->
+<div class="welcome-overlay" id="welcome-overlay">
+  <div class="welcome-card" id="welcome-card">
+    <div class="welcome-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+    <div class="welcome-label">SISTEM MANAJEMEN NEON REVOLT</div>
+    <div class="welcome-text">SELAMAT DATANG LAGI</div>
+    <div class="welcome-name">TUAN KYRAN</div>
+    <div class="welcome-divider"></div>
+    <div class="welcome-sub">Semoga hari ini lebih bagus</div>
+    <button class="welcome-btn" onclick="closeWelcome()">Masuk ke NEON REVOLT</button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+  // Show welcome on page load
+  window.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+      document.getElementById('welcome-overlay').classList.add('active');
+      document.getElementById('welcome-card').classList.add('active');
+    }, 300);
+  });
+
+  function closeWelcome() {
+    const overlay = document.getElementById('welcome-overlay');
+    const card = document.getElementById('welcome-card');
+    card.classList.add('exit');
+    setTimeout(function() {
+      overlay.classList.remove('active');
+      overlay.style.display = 'none';
+    }, 400);
+  }
+</script>
+</body>
+</html>

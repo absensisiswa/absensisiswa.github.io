@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GALLERY — NEON REVOLT</title>
+
+  <!-- ============================================================
+       FONT IMPORT
+       Sama persis dengan index.html: Orbitron + Rajdhani
+  ============================================================ -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap');
+
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #000;
+      color: #fff;
+      font-family: 'Rajdhani', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ============================================================
+       GRID BACKGROUND — sama dengan index.html
+    ============================================================ */
+    .grid-bg {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0; pointer-events: none; overflow: hidden;
+    }
+    .grid-bg::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,255,0.04) 1px, transparent 1px);
+      background-size: 50px 50px;
+      animation: gridScroll 20s linear infinite;
+    }
+    @keyframes gridScroll {
+      0%   { background-position: 0 0; }
+      100% { background-position: 50px 50px; }
+    }
+
+    /* ============================================================
+       PARTICLES — sama dengan index.html
+    ============================================================ */
+    .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .particle {
+      position: absolute; width: 2px; height: 2px;
+      background: #00ffff; border-radius: 50%;
+      animation: floatUp linear infinite; opacity: 0;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(100vh) translateX(0); opacity: 0; }
+      10%  { opacity: .8; }
+      90%  { opacity: .3; }
+      100% { transform: translateY(-10vh) translateX(30px); opacity: 0; }
+    }
+
+    /* ============================================================
+       SCANLINE — sama dengan index.html
+    ============================================================ */
+    .scanline {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 2px;
+      background: rgba(0,255,255,0.3);
+      z-index: 200; animation: scan 4s linear infinite; pointer-events: none;
+    }
+    @keyframes scan { 0% { top: -2px; } 100% { top: 100vh; } }
+
+    /* ============================================================
+       NAVBAR — sama dengan index.html, ditambah link Gallery aktif
+    ============================================================ -->
+    */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem; height: 64px;
+      background: rgba(0,0,0,0.85);
+      border-bottom: 1px solid rgba(0,255,255,0.2);
+      backdrop-filter: blur(10px);
+    }
+    .logo-area { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .logo-svg { width: 44px; height: 44px; }
+    .logo-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 14px; font-weight: 700;
+      color: #00ffff; letter-spacing: 3px;
+      text-shadow: 0 0 10px rgba(0,255,255,0.5);
+    }
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+
+    /* Tombol navbar */
+    .btn-outline {
+      background: transparent;
+      border: 1px solid rgba(0,255,255,0.5);
+      color: #00ffff;
+      padding: 8px 20px;
+      font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 600;
+      letter-spacing: 1px; cursor: pointer; transition: all .3s; text-decoration: none;
+      display: inline-flex; align-items: center;
+    }
+    .btn-outline:hover {
+      background: rgba(0,255,255,0.1);
+      border-color: #00ffff;
+      box-shadow: 0 0 15px rgba(0,255,255,0.3);
+    }
+    /* Tombol aktif (halaman ini = Gallery) */
+    .btn-outline.active {
+      background: rgba(0,255,255,0.15);
+      border-color: #00ffff;
+      box-shadow: 0 0 15px rgba(0,255,255,0.3);
+    }
+    .btn-solid {
+      background: rgba(0,255,255,0.15);
+      border: 1px solid #00ffff; color: #00ffff;
+      padding: 8px 20px;
+      font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 600;
+      letter-spacing: 1px; cursor: pointer; transition: all .3s;
+      position: relative; overflow: hidden; text-decoration: none;
+      display: inline-flex; align-items: center;
+    }
+    .btn-solid::before {
+      content: ''; position: absolute; top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0,255,255,0.2), transparent);
+      transition: .5s;
+    }
+    .btn-solid:hover::before { left: 100%; }
+    .btn-solid:hover { box-shadow: 0 0 20px rgba(0,255,255,0.4); }
+
+    /* ============================================================
+       PAGE WRAPPER
+    ============================================================ */
+    .page { min-height: 100vh; position: relative; padding-top: 64px; }
+
+    /* ============================================================
+       GALLERY HEADER / HERO KECIL
+    ============================================================ */
+    .gallery-hero {
+      position: relative; z-index: 1;
+      padding: 60px 2rem 40px;
+      text-align: center;
+      border-bottom: 1px solid rgba(0,255,255,0.1);
+    }
+    .gallery-hero .tagline {
+      font-size: 12px; letter-spacing: 5px;
+      color: rgba(0,255,255,0.5); text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .gallery-hero h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.8rem, 5vw, 3.5rem);
+      font-weight: 900; color: #fff;
+    }
+    .gallery-hero h1 span {
+      color: #00ffff;
+      text-shadow: 0 0 20px rgba(0,255,255,0.6), 0 0 40px rgba(0,255,255,0.3);
+    }
+    .gallery-hero .sub {
+      margin-top: 14px; font-size: 15px;
+      color: rgba(255,255,255,0.4); letter-spacing: 1px;
+    }
+
+    /* ============================================================
+       TAB KATEGORI — Web Dev | Robotik
+       Ganti activeTab() di JS untuk toggle antara dua seksi
+    ============================================================ */
+    .category-tabs {
+      position: relative; z-index: 1;
+      display: flex; justify-content: center; gap: 0;
+      padding: 32px 2rem 0;
+    }
+    .cat-tab {
+      padding: 12px 40px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px; letter-spacing: 2px;
+      cursor: pointer; border: 1px solid rgba(0,255,255,0.2);
+      background: transparent; color: rgba(255,255,255,0.35);
+      transition: all .3s;
+    }
+    .cat-tab:first-child { border-right: none; }
+    .cat-tab.active {
+      background: rgba(0,255,255,0.1);
+      color: #00ffff; border-color: #00ffff;
+      box-shadow: 0 0 20px rgba(0,255,255,0.15);
+    }
+    .cat-tab:hover:not(.active) { color: rgba(0,255,255,0.6); }
+
+    /* ============================================================
+       GALLERY SECTION — tiap kategori punya section sendiri
+    ============================================================ */
+    .gallery-section {
+      position: relative; z-index: 1;
+      padding: 40px 2rem 80px;
+      display: none; /* disembunyikan default, JS yang toggle */
+    }
+    .gallery-section.active { display: block; }
+
+    /* Label kecil di atas grid */
+    .section-label {
+      font-size: 11px; letter-spacing: 4px;
+      color: rgba(0,255,255,0.4); text-transform: uppercase;
+      text-align: center; margin-bottom: 8px;
+    }
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1rem, 2.5vw, 1.6rem);
+      font-weight: 700; text-align: center;
+      margin-bottom: 36px; color: #fff;
+    }
+
+    /* ============================================================
+       GRID FOTO — 4 kolom landscape, max 1400px
+       Ubah grid-template-columns di sini kalau mau ganti layout
+    ============================================================ */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr); /* 4 kolom = 5 baris × 4 = 20 foto */
+      gap: 20px;
+      max-width: 1400px; margin: 0 auto;
+    }
+
+    /* ============================================================
+       PHOTO CARD — tiap item berisi gambar + deskripsi
+    ============================================================ */
+    .photo-card {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(0,255,255,0.15);
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      transition: all .4s;
+    }
+    .photo-card:hover {
+      border-color: rgba(0,255,255,0.5);
+      box-shadow: 0 0 30px rgba(0,255,255,0.1);
+      transform: translateY(-4px);
+    }
+
+    /* Garis cyan di atas tiap card saat hover */
+    .photo-card::before {
+      content: ''; position: absolute; top: 0; left: 0;
+      width: 100%; height: 2px;
+      background: linear-gradient(90deg, transparent, #00ffff, transparent);
+      transform: scaleX(0); transform-origin: center; transition: .4s;
+      z-index: 2;
+    }
+    .photo-card:hover::before { transform: scaleX(1); }
+
+    /* ============================================================
+       SLOT FOTO — rasio landscape 16:9
+       Ganti background-color atau background-image di sini
+       untuk menambah foto asli. Contoh:
+         .photo-card .photo-slot { background-image: url('foto.jpg'); }
+    ============================================================ */
+    .photo-slot {
+      width: 100%;
+      aspect-ratio: 16 / 9; /* Landscape 16:9 */
+      background: rgba(0,255,255,0.03);
+      position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Placeholder visual saat belum ada foto */
+    .photo-slot .placeholder {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 8px; opacity: .25;
+      transition: opacity .3s;
+    }
+    .photo-card:hover .placeholder { opacity: .4; }
+    .placeholder svg { width: 40px; height: 40px; color: #00ffff; }
+    .placeholder span {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 9px; letter-spacing: 2px;
+      color: #00ffff; text-transform: uppercase;
+    }
+
+    /* Kalau ada gambar asli, foto mengisi slot */
+    .photo-slot img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform .5s;
+    }
+    .photo-card:hover .photo-slot img { transform: scale(1.05); }
+
+    /* Nomor foto — pojok kiri atas */
+    .photo-number {
+      position: absolute; top: 8px; left: 10px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px; color: rgba(0,255,255,0.5);
+      letter-spacing: 1px; z-index: 1;
+    }
+
+    /* ============================================================
+       DESKRIPSI FOTO — di bawah gambar
+       Edit .photo-title, .photo-date, .photo-desc per kartu
+    ============================================================ */
+    .photo-info {
+      padding: 14px 16px 16px;
+      border-top: 1px solid rgba(0,255,255,0.08);
+    }
+    .photo-meta {
+      display: flex; align-items: center;
+      justify-content: space-between; margin-bottom: 6px;
+    }
+    .photo-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px; font-weight: 700;
+      color: #00ffff; letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    /* Tanggal foto */
+    .photo-date {
+      font-size: 11px; color: rgba(255,255,255,0.3);
+      letter-spacing: 1px; white-space: nowrap;
+    }
+    /* Penjelasan / caption foto */
+    .photo-desc {
+      font-size: 12px; color: rgba(255,255,255,0.45);
+      line-height: 1.5; margin-top: 4px;
+    }
+
+    /* ============================================================
+       CORNER DEKORASI — pojok tiap card
+    ============================================================ */
+    .corner-tl, .corner-tr, .corner-bl, .corner-br {
+      position: absolute; width: 14px; height: 14px;
+      border-color: #00ffff; border-style: solid; opacity: .4;
+      z-index: 2; transition: opacity .3s;
+    }
+    .photo-card:hover .corner-tl,
+    .photo-card:hover .corner-tr,
+    .photo-card:hover .corner-bl,
+    .photo-card:hover .corner-br { opacity: .9; }
+    .corner-tl { top: 0; left: 0; border-width: 2px 0 0 2px; }
+    .corner-tr { top: 0; right: 0; border-width: 2px 2px 0 0; }
+    .corner-bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+    .corner-br { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+
+    /* ============================================================
+       LIGHTBOX — klik foto untuk perbesar
+    ============================================================ */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 999;
+      background: rgba(0,0,0,0.92);
+      display: none; align-items: center; justify-content: center;
+      backdrop-filter: blur(8px);
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      max-width: 900px; width: 90%;
+      border: 1px solid rgba(0,255,255,0.3);
+      background: rgba(0,0,0,0.95);
+      position: relative; padding: 24px;
+    }
+    .lightbox-img {
+      width: 100%; aspect-ratio: 16/9;
+      object-fit: cover; background: rgba(0,255,255,0.03);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .lightbox-img img { width: 100%; height: 100%; object-fit: cover; }
+    .lightbox-info { padding: 20px 0 0; }
+    .lightbox-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 14px; color: #00ffff; letter-spacing: 2px;
+    }
+    .lightbox-date {
+      font-size: 12px; color: rgba(255,255,255,0.35);
+      margin: 6px 0 10px; letter-spacing: 1px;
+    }
+    .lightbox-desc {
+      font-size: 14px; color: rgba(255,255,255,0.6);
+      line-height: 1.7;
+    }
+    .lightbox-close {
+      position: absolute; top: 14px; right: 18px;
+      font-family: 'Orbitron', sans-serif; font-size: 12px;
+      color: rgba(0,255,255,0.5); cursor: pointer;
+      letter-spacing: 2px; transition: .2s;
+    }
+    .lightbox-close:hover { color: #00ffff; }
+
+    /* ============================================================
+       FOOTER — sama dengan index.html
+    ============================================================ */
+    footer {
+      position: relative; z-index: 1;
+      text-align: center; padding: 24px;
+      border-top: 1px solid rgba(0,255,255,0.1);
+      font-size: 12px; color: rgba(255,255,255,0.2); letter-spacing: 2px;
+    }
+    footer span { color: rgba(0,255,255,0.4); }
+
+    /* ============================================================
+       ANIMASI MASUK
+    ============================================================ */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .photo-card {
+      animation: fadeInUp .5s ease both;
+    }
+    /* Stagger delay — tiap card sedikit lebih telat dari sebelumnya */
+    /* Diatur via JS saat render */
+
+    /* ============================================================
+       RESPONSIVE — 2 kolom di tablet, 1 kolom di HP
+    ============================================================ */
+    @media (max-width: 1024px) {
+      .photo-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 720px) {
+      .photo-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .cat-tab { padding: 10px 24px; font-size: 10px; }
+    }
+    @media (max-width: 480px) {
+      .photo-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     EFEK VISUAL BACKGROUND — jangan ubah kecuali mau redesign
+============================================================ -->
+<div class="scanline"></div>
+<div class="grid-bg"></div>
+<div class="particles" id="particles"></div>
+
+<div class="page">
+
+  <!-- ==========================================================
+       NAVBAR
+       - Klik logo → kembali ke index.html
+       - Tombol GALLERY di-active karena kita di halaman ini
+       - Ubah href kalau nama file index berubah
+  ========================================================== -->
+  <nav>
+    <div class="logo-area" onclick="window.location.href='index.html'">
+      <svg class="logo-svg" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="21" stroke="rgba(0,255,255,0.3)" stroke-width="1"/>
+        <path d="M10 17 Q10 12 15 12 Q20 12 20 17 Q20 21 15 22 Q10 23 10 27 Q10 32 15 32 Q20 32 20 27"
+              stroke="#00ffff" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <line x1="23" y1="12" x2="33" y2="12" stroke="#00ffff" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="23" y1="12" x2="23" y2="32" stroke="#00ffff" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="23" y1="22" x2="30" y2="22" stroke="#00ffff" stroke-width="1.5" stroke-linecap="round"/>
+        <polygon points="23,28 21,32 23,35 25,32" stroke="#00ffff" stroke-width="1" fill="rgba(0,255,255,0.1)"/>
+        <polygon points="26,27 24,31 26,34 28,31" stroke="#00ffff" stroke-width="1" fill="rgba(0,255,255,0.08)"/>
+        <polygon points="29,26 27,29 29,32 31,29" stroke="#00ffff" stroke-width="1" fill="rgba(0,255,255,0.06)"/>
+      </svg>
+      <span class="logo-name">NEON REVOLT</span>
+    </div>
+    <div class="nav-actions">
+      <!-- Tombol kembali ke Home -->
+      <a class="btn-outline" href="index.html">HOME</a>
+      <!-- Tombol Gallery aktif (halaman ini) -->
+      <a class="btn-outline active" href="gallery.html">GALLERY</a>
+      <!-- Tombol Dashboard — arahkan ke Dashboard.html jika ada -->
+      <a class="btn-solid" href="Dashboard.html">DASHBOARD</a>
+    </div>
+  </nav>
+
+  <!-- ==========================================================
+       GALLERY HERO
+       Ubah tagline, judul, dan subtitle di sini
+  ========================================================== -->
+  <div class="gallery-hero">
+    <div class="tagline">Visual Archive</div>
+    <h1><span>NEON</span> GALLERY</h1>
+    <p class="sub">Dokumentasi proyek · Web Development & Robotika</p>
+  </div>
+
+  <!-- ==========================================================
+       TAB KATEGORI
+       Tambah kategori baru: duplikat .cat-tab + buat section baru di bawah
+  ========================================================== -->
+  <div class="category-tabs">
+    <button class="cat-tab active" onclick="switchCategory('webdev')">⌨ WEB DEVELOPMENT</button>
+    <button class="cat-tab"       onclick="switchCategory('robotik')">🤖 ROBOTIK</button>
+  </div>
+
+  <!-- ==========================================================
+       ██████████████████████████████████████████████████████████
+       SECTION: WEB DEVELOPMENT
+       ██████████████████████████████████████████████████████████
+       - 20 slot foto landscape
+       - Setiap .photo-card berisi: foto + judul + tanggal + deskripsi
+       - Untuk GANTI FOTO: ganti bagian <div class="placeholder">
+         dengan <img src="namafile.jpg" alt="...">
+       - Untuk EDIT DATA: ubah .photo-title, .photo-date, .photo-desc
+         di dalam setiap card
+  ========================================================== -->
+  <section class="gallery-section active" id="sec-webdev">
+    <div class="section-label">Kategori 01</div>
+    <div class="section-title">WEB DEVELOPMENT PROJECTS</div>
+    <div class="photo-grid" id="grid-webdev">
+      <!-- Foto dirender via JS di bawah agar mudah diedit -->
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       ██████████████████████████████████████████████████████████
+       SECTION: ROBOTIK
+       ██████████████████████████████████████████████████████████
+       Sama strukturnya dengan Web Dev, beda data
+  ========================================================== -->
+  <section class="gallery-section" id="sec-robotik">
+    <div class="section-label">Kategori 02</div>
+    <div class="section-title">ROBOTIK PROJECTS</div>
+    <div class="photo-grid" id="grid-robotik">
+      <!-- Foto dirender via JS di bawah agar mudah diedit -->
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       FOOTER
+  ========================================================== -->
+  <footer>
+    <span>NEON REVOLT</span> &nbsp;•&nbsp; GALLERY v1.0 &nbsp;•&nbsp; ALL RIGHTS RESERVED &nbsp;•&nbsp; 2026
+  </footer>
+</div><!-- /.page -->
+
+<!-- ==========================================================
+     LIGHTBOX — popup preview foto
+     Dikontrol via JS openLightbox() / closeLightbox()
+========================================================== -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <div class="lightbox-inner">
+    <div class="lightbox-close" onclick="closeLightbox()">✕ CLOSE</div>
+    <div class="lightbox-img" id="lb-img">
+      <!-- Gambar diisi JS -->
+    </div>
+    <div class="lightbox-info">
+      <div class="lightbox-title" id="lb-title"></div>
+      <div class="lightbox-date"  id="lb-date"></div>
+      <div class="lightbox-desc"  id="lb-desc"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DATA FOTO — EDIT DI SINI!
+   Format tiap objek:
+   {
+     title : "Nama Proyek",
+     date  : "DD MMM YYYY",
+     desc  : "Keterangan singkat tentang foto / proyek ini.",
+     img   : ""   ← kosong = placeholder, atau isi path foto: "foto/web01.jpg"
+   }
+============================================================ */
+
+// ── WEB DEVELOPMENT — 20 entri ───────────────────────────────
+const webdevData = [
+  { title:"Landing Page #01", date:"03 Jan 2026", img:"program.jpg", desc:"Desain landing page modern untuk startup lokal dengan animasi scroll dan dark theme." },
+  { title:"Dashboard UI #02", date:"10 Jan 2026", img:"program 1.jpg", desc:"Panel admin real-time menggunakan Chart.js dan WebSocket untuk monitoring data." },
+  { title:"E-Commerce #03",   date:"18 Jan 2026", img:"program 2.jpg", desc:"Toko online full-stack: Next.js frontend, Supabase backend, Midtrans payment." },
+  { title:"Portfolio v3 #04", date:"25 Jan 2026", img:"", desc:"Portofolio personal dengan efek glitch, particle system, dan cursor kustom." },
+  { title:"Blog CMS #05",     date:"01 Feb 2026", img:"", desc:"Headless CMS berbasis Markdown dengan fitur pencarian full-text dan tag filter." },
+  { title:"API Gateway #06",  date:"09 Feb 2026", img:"", desc:"REST + GraphQL API gateway dengan rate limiting, JWT auth, dan auto-dokumentasi." },
+  { title:"Mobile Web #07",   date:"14 Feb 2026", img:"", desc:"Progressive Web App (PWA) untuk manajemen tugas offline-first." },
+  { title:"UI Library #08",   date:"20 Feb 2026", img:"", desc:"Komponen UI kustom berbasis TailwindCSS, didokumentasikan dengan Storybook." },
+  { title:"Chat App #09",     date:"28 Feb 2026", img:"", desc:"Aplikasi chat real-time dengan Socket.io, end-to-end encryption, dan file sharing." },
+  { title:"Map Platform #10", date:"07 Mar 2026", img:"", desc:"Platform peta interaktif menggunakan Leaflet.js dengan data geospasial lokal." },
+  { title:"SaaS App #11",     date:"14 Mar 2026", img:"", desc:"Aplikasi SaaS manajemen tim: role-based access, billing Stripe, dan notifikasi." },
+  { title:"3D Web #12",       date:"20 Mar 2026", img:"", desc:"Visualisasi 3D produk interaktif menggunakan Three.js dan GLTF model loader." },
+  { title:"Auth System #13",  date:"27 Mar 2026", img:"", desc:"Sistem autentikasi multi-provider: Google OAuth, Magic Link, dan 2FA TOTP." },
+  { title:"Analytics #14",    date:"03 Apr 2026", img:"", desc:"Dashboard analitik web dengan heatmap klik, funnel konversi, dan A/B test." },
+  { title:"Motion UI #15",    date:"08 Apr 2026", img:"", desc:"Eksperimen motion design: GSAP ScrollTrigger, Lottie animation, dan micro-interaction." },
+  { title:"Dark Mode #16",    date:"12 Apr 2026", img:"", desc:"Implementasi dark/light mode dengan CSS variable token system dan transisi halus." },
+  { title:"Web Scraper #17",  date:"17 Apr 2026", img:"", desc:"Tool scraping berbasis Puppeteer dengan scheduler, proxy rotation, dan export CSV." },
+  { title:"Monorepo #18",     date:"20 Apr 2026", img:"", desc:"Setup monorepo Turborepo: shared UI, apps web + mobile, CI/CD pipeline." },
+  { title:"AI Chat UI #19",   date:"23 Apr 2026", img:"", desc:"Antarmuka chat AI dengan streaming response, markdown render, dan code highlight." },
+  { title:"Final Project #20",date:"27 Apr 2026", img:"", desc:"Proyek akhir semester: platform e-learning interaktif dengan gamifikasi badge." },
+];
+
+// ── ROBOTIK — 20 entri ───────────────────────────────────────
+const robotikData = [
+  { title:"Line Follower #01",  date:"05 Jan 2026", img:"", desc:"Robot line follower dengan sensor IR array 8-channel dan algoritma PID tuning." },
+  { title:"Arm Robot #02",      date:"12 Jan 2026", img:"", desc:"Lengan robot 3-DOF berbasis servo MG996R, dikendalikan via Bluetooth Android." },
+  { title:"Sumobot #03",        date:"19 Jan 2026", img:"", desc:"Robot sumo mini-class dengan sensor ultrasonik dan sharp IR untuk deteksi lawan." },
+  { title:"Drone Frame #04",    date:"26 Jan 2026", img:"", desc:"Desain dan fabrikasi frame drone X4 250mm berbahan carbon fiber + uji terbang." },
+  { title:"SLAM Bot #05",       date:"02 Feb 2026", img:"", desc:"Robot navigasi otonom menggunakan LiDAR 2D dan algoritma SLAM dengan ROS2." },
+  { title:"Gripper #06",        date:"09 Feb 2026", img:"", desc:"End-effector gripper pneumatik untuk robot industri skala lab, max grip 2kg." },
+  { title:"Hexapod #07",        date:"16 Feb 2026", img:"", desc:"Robot berkaki enam dengan gait tripod, diprogram menggunakan inverse kinematics." },
+  { title:"AGV Prototype #08",  date:"23 Feb 2026", img:"", desc:"Prototipe AGV (Automated Guided Vehicle) untuk simulasi gudang otomatis." },
+  { title:"Sensor Array #09",   date:"02 Mar 2026", img:"", desc:"Integrasi sensor fusion: IMU MPU6050, GPS Neo-6M, dan barometer BMP280." },
+  { title:"Vision Bot #10",     date:"09 Mar 2026", img:"", desc:"Robot dengan OpenCV + Pi Camera untuk deteksi objek dan pelacakan warna real-time." },
+  { title:"Delta Robot #11",    date:"16 Mar 2026", img:"", desc:"Robot delta paralel 3-lengan untuk pick-and-place presisi tinggi, 120 pick/menit." },
+  { title:"Wheeled Bot #12",    date:"23 Mar 2026", img:"", desc:"Platform robot beroda omnidirectional (Mecanum) dengan holonomic motion control." },
+  { title:"Hydro Bot #13",      date:"30 Mar 2026", img:"", desc:"Robot monitoring kualitas air (pH, suhu, turbidity) untuk kolam budidaya ikan." },
+  { title:"Solar Tracker #14",  date:"04 Apr 2026", img:"", desc:"Sistem solar tracker dual-axis otomatis berbasis LDR dan motor stepper NEMA17." },
+  { title:"PCB Design #15",     date:"09 Apr 2026", img:"", desc:"Desain custom PCB kontroler motor BLDC + driver mosfet untuk robot kompetisi." },
+  { title:"ROS2 Nav #16",       date:"13 Apr 2026", img:"", desc:"Implementasi ROS2 Nav2 pada Turtlebot3 dengan peta dinamis dan obstacle avoidance." },
+  { title:"Conveyor #17",       date:"17 Apr 2026", img:"", desc:"Sistem conveyor otomatis dengan sensor proximity dan sorting berbasis warna." },
+  { title:"Wearable #18",       date:"21 Apr 2026", img:"", desc:"Prototipe sarung tangan taktil berbasis flex sensor untuk kontrol tangan robot." },
+  { title:"Swarm Test #19",     date:"24 Apr 2026", img:"", desc:"Eksperimen swarm robotics: 5 robot mini berkoordinasi melalui komunikasi I2C mesh." },
+  { title:"Final Battle #20",   date:"26 Apr 2026", img:"", desc:"Robot final untuk kompetisi nasional: arena combat bot berbobot 1kg kategori junior." },
+];
+
+/* ============================================================
+   RENDER FUNCTION — bangun HTML tiap card dari data array
+   Jangan perlu ubah bagian ini kecuali mau redesain card
+============================================================ */
+function renderGrid(containerId, data) {
+  const grid = document.getElementById(containerId);
+  grid.innerHTML = data.map((item, i) => `
+    <div class="photo-card" style="animation-delay:${i * 0.04}s"
+         onclick="openLightbox(${JSON.stringify(item).replace(/"/g, '&quot;')})">
+      <div class="corner-tl"></div>
+      <div class="corner-tr"></div>
+      <div class="corner-bl"></div>
+      <div class="corner-br"></div>
+
+      <!-- SLOT FOTO —————————————————————————————————————————
+           Ganti konten di sini untuk menampilkan foto asli.
+           Hapus <div class="placeholder">...</div> dan ganti dengan:
+           <img src="path/ke/foto.jpg" alt="${item.title}">
+      ————————————————————————————————————————————————————— -->
+      <div class="photo-slot">
+        <span class="photo-number">#${String(i+1).padStart(2,'0')}</span>
+        ${item.img
+          ? `<img src="${item.img}" alt="${item.title}">`
+          : `<div class="placeholder">
+               <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+                 <rect x="4" y="8" width="40" height="28" rx="2"/>
+                 <circle cx="16" cy="20" r="4"/>
+                 <polyline points="4,30 16,20 26,28 34,18 44,28"/>
+               </svg>
+               <span>FOTO ${String(i+1).padStart(2,'0')}</span>
+             </div>`
+        }
+      </div>
+
+      <!-- DESKRIPSI FOTO ——————————————————————————————————
+           Edit title, date, dan desc di array data di atas
+      ————————————————————————————————————————————————————— -->
+      <div class="photo-info">
+        <div class="photo-meta">
+          <div class="photo-title">${item.title}</div>
+          <div class="photo-date">${item.date}</div>
+        </div>
+        <div class="photo-desc">${item.desc}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ============================================================
+   SWITCH KATEGORI — toggle antara Web Dev dan Robotik
+   Tambah case baru di sini kalau mau tambah kategori
+============================================================ */
+function switchCategory(cat) {
+  // Sembunyikan semua section
+  document.querySelectorAll('.gallery-section').forEach(s => s.classList.remove('active'));
+  // Non-aktifkan semua tab
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+
+  // Tampilkan section dan aktifkan tab yang dipilih
+  if (cat === 'webdev') {
+    document.getElementById('sec-webdev').classList.add('active');
+    document.querySelectorAll('.cat-tab')[0].classList.add('active');
+  } else if (cat === 'robotik') {
+    document.getElementById('sec-robotik').classList.add('active');
+    document.querySelectorAll('.cat-tab')[1].classList.add('active');
+  }
+}
+
+/* ============================================================
+   LIGHTBOX — buka popup detail foto
+============================================================ */
+function openLightbox(item) {
+  const lb = document.getElementById('lightbox');
+  document.getElementById('lb-title').textContent = item.title;
+  document.getElementById('lb-date').textContent  = '📅 ' + item.date;
+  document.getElementById('lb-desc').textContent  = item.desc;
+
+  // Tampilkan foto atau placeholder
+  const imgEl = document.getElementById('lb-img');
+  imgEl.innerHTML = item.img
+    ? `<img src="${item.img}" alt="${item.title}" style="width:100%;height:100%;object-fit:cover;">`
+    : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;opacity:.2;">
+         <svg width="80" height="80" viewBox="0 0 48 48" fill="none" stroke="#00ffff" stroke-width="1.5">
+           <rect x="4" y="8" width="40" height="28" rx="2"/>
+           <circle cx="16" cy="20" r="4"/>
+           <polyline points="4,30 16,20 26,28 34,18 44,28"/>
+         </svg>
+       </div>`;
+
+  lb.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox(e) {
+  // Tutup hanya jika klik backdrop, bukan inner content
+  if (!e || e.target === document.getElementById('lightbox')) {
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+}
+
+// Tutup lightbox dengan tombol Escape
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+/* ============================================================
+   PARTICLES — sama dengan index.html
+============================================================ */
+const pContainer = document.getElementById('particles');
+for (let i = 0; i < 30; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.cssText = `left:${Math.random()*100}%;animation-duration:${8+Math.random()*12}s;animation-delay:${Math.random()*10}s;width:${Math.random()>0.7?3:2}px;height:${Math.random()>0.7?3:2}px;`;
+  pContainer.appendChild(p);
+}
+
+/* ============================================================
+   INIT — render kedua grid saat halaman load
+============================================================ */
+renderGrid('grid-webdev', webdevData);
+renderGrid('grid-robotik', robotikData);
+</script>
+</body>
+</html>
